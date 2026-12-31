@@ -29,7 +29,7 @@ export function CountdownBadge({
         className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold st-num whitespace-nowrap"
         style={
           tone === 'dark'
-            ? { background: 'rgba(255,255,255,0.16)', color: '#FFFFFF' }
+            ? { background: 'rgba(255,255,255,0.12)', color: '#F3F6FA' }
             : { background: 'var(--sealed-bg)', color: 'var(--sealed-fg)' }
         }
       >
@@ -43,10 +43,10 @@ export function CountdownBadge({
   const style =
     tone === 'dark'
       ? parts.urgent
-        ? { background: '#FEECEB', color: '#912018' }
-        : { background: 'rgba(255,255,255,0.18)', color: '#FFFFFF' }
+        ? { background: 'var(--dispute-bg)', color: 'var(--dispute-fg)' }
+        : { background: 'rgba(255,255,255,0.14)', color: '#F3F6FA' }
       : parts.locked
-        ? { background: 'var(--brand-soft)', color: 'var(--brand)' }
+        ? { background: 'var(--brand-soft)', color: 'var(--brand-text)' }
         : parts.urgent
           ? { background: 'var(--dispute-bg)', color: 'var(--dispute-fg)' }
           : { background: 'var(--sealed-bg)', color: 'var(--sealed-fg)' };

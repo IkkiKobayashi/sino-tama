@@ -94,8 +94,8 @@ export function LeagueClient({
           className="rounded-xl border px-3.5 py-2.5 text-[13px] font-bold"
           style={
             msg.ok
-              ? { background: 'var(--win-bg)', borderColor: '#A6DDBD', color: 'var(--win-fg)' }
-              : { background: 'var(--dispute-bg)', borderColor: '#F3B8B2', color: 'var(--dispute-fg)' }
+              ? { background: 'var(--win-bg)', borderColor: 'var(--win-line)', color: 'var(--win-fg)' }
+              : { background: 'var(--dispute-bg)', borderColor: 'var(--dispute-line)', color: 'var(--dispute-fg)' }
           }
         >
           {msg.text}
@@ -109,7 +109,7 @@ export function LeagueClient({
               <Sparkles size={15} aria-hidden="true" />
               <span>Private barkada pass</span>
             </span>
-            <span className="text-[12px] font-bold text-white/85 st-num">
+            <span className="text-[12px] font-bold text-[#A7F3D0] st-num">
               {members.length} {members.length === 1 ? 'member' : 'members'} · Points only
             </span>
           </div>
@@ -117,7 +117,7 @@ export function LeagueClient({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-[12px] font-bold text-[var(--muted)]">Invite code</div>
-                <div className="st-display st-num text-[26px] sm:text-[30px] font-extrabold text-[var(--brand)] tracking-wide leading-tight">
+                <div className="st-display st-num text-[26px] sm:text-[30px] font-extrabold text-[var(--brand-text)] tracking-wide leading-tight">
                   {league.inviteCode}
                 </div>
               </div>

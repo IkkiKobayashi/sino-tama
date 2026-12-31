@@ -4,8 +4,8 @@
   "description": "Private friendship prediction league with hidden picks, dispute votes, points, and streaks. Points only, no money.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBF9F2",
-  "theme_color": "#5B2042",
+  "background_color": "#0F141B",
+  "theme_color": "#121923",
   "lang": "en-PH",
   "icons": [
     {

@@ -187,14 +187,14 @@ export function PredictionDetailClient({
 
       <article className="st-card overflow-hidden">
         {/* Ticket header strip */}
-        <div className="px-4 sm:px-6 py-3 bg-[#5B2042] text-white flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-6 py-3 bg-[#0D2E25] border-b border-[var(--brand-line)] text-[#F3F6FA] flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11.5px] font-bold">
               {!pred.isLocked && <Lock size={12} aria-hidden="true" />}
               {STATUS_LABELS[pred.status]}
             </span>
             {pred.subjectName && (
-              <span className="inline-flex items-center rounded-full bg-[#F5C563] text-[#4B1936] px-2.5 py-0.5 text-[11.5px] font-extrabold">
+              <span className="inline-flex items-center rounded-full bg-[#F6C445] text-[#1C1404] px-2.5 py-0.5 text-[11.5px] font-extrabold">
                 About {pred.subjectName}
               </span>
             )}
@@ -213,7 +213,7 @@ export function PredictionDetailClient({
           </div>
 
           {isSubject && (
-            <div className="rounded-xl border border-[#F3B8B2] bg-[var(--dispute-bg)] p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-xl border border-[var(--dispute-line)] bg-[var(--dispute-bg)] p-3.5 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--dispute-fg)]">
                 <ShieldAlert size={16} aria-hidden="true" />
                 This prediction is about you. Decline or delete anytime.
@@ -236,8 +236,8 @@ export function PredictionDetailClient({
               className="rounded-xl border px-3.5 py-2.5 text-[13px] font-bold flex items-center gap-2"
               style={
                 msg.ok
-                  ? { background: 'var(--win-bg)', borderColor: '#A6DDBD', color: 'var(--win-fg)' }
-                  : { background: 'var(--dispute-bg)', borderColor: '#F3B8B2', color: 'var(--dispute-fg)' }
+                  ? { background: 'var(--win-bg)', borderColor: 'var(--win-line)', color: 'var(--win-fg)' }
+                  : { background: 'var(--dispute-bg)', borderColor: 'var(--dispute-line)', color: 'var(--dispute-fg)' }
               }
             >
               {msg.ok && <CheckCircle2 size={16} aria-hidden="true" />}
@@ -260,7 +260,7 @@ export function PredictionDetailClient({
                       className="min-h-[52px] px-4 py-2.5 rounded-xl border-2 text-left text-[14px] font-bold cursor-pointer flex items-center justify-between gap-2 transition-colors"
                       style={
                         picked
-                          ? { background: 'var(--brand)', color: '#FFFFFF', borderColor: 'var(--brand)' }
+                          ? { background: 'var(--brand)', color: 'var(--brand-ink)', borderColor: 'var(--brand)' }
                           : { background: 'var(--surface-soft)', color: 'var(--ink)', borderColor: 'var(--line)' }
                       }
                     >
@@ -323,8 +323,8 @@ export function PredictionDetailClient({
                         <div className="st-flip-inner" data-flipped={isFlipped ? 'true' : 'false'}>
                           {/* Front: sealed envelope ballot */}
                           <div
-                            className="st-flip-face border-2 border-dashed border-[#D7A13B]"
-                            style={{ background: '#FEF4DA', color: '#7D4404' }}
+                            className="st-flip-face border-2 border-dashed border-[#C98212]"
+                            style={{ background: '#2B210E', color: '#FCD34D' }}
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <MemberAvatar name={rp.displayName} size={28} showLock />
@@ -340,8 +340,8 @@ export function PredictionDetailClient({
                             className="st-flip-face st-flip-back border-2"
                             style={
                               isWinner
-                                ? { background: '#E2F6EA', borderColor: '#1B7A43', color: '#145E33' }
-                                : { background: '#FFFFFF', borderColor: 'var(--brand)', color: 'var(--ink)' }
+                                ? { background: 'var(--win-bg)', borderColor: 'var(--win-bar)', color: 'var(--win-fg)' }
+                                : { background: 'var(--surface-soft)', borderColor: 'var(--brand)', color: 'var(--ink)' }
                             }
                           >
                             <div className="flex items-center gap-2 min-w-0">
@@ -376,7 +376,7 @@ export function PredictionDetailClient({
                         <div className="st-split-track">
                           <div
                             className="st-split-fill"
-                            style={{ width: `${s.pct}%`, background: isWin ? '#1B7A43' : 'var(--brand)' }}
+                            style={{ width: `${s.pct}%`, background: isWin ? 'var(--win-bar)' : 'var(--brand)' }}
                           />
                         </div>
                       </div>
@@ -409,7 +409,7 @@ export function PredictionDetailClient({
                 </div>
               ) : (
                 <div className="rounded-xl border border-[var(--brand-line)] bg-[var(--brand-soft)] p-3.5 space-y-3">
-                  <div className="text-[13.5px] text-[var(--brand)]">
+                  <div className="text-[13.5px] text-[var(--brand-text)]">
                     Proposed by <strong>{pred.proposedByName}</strong>:{' '}
                     <strong>{pred.options[pred.proposedOptionIndex]}</strong>
                   </div>
@@ -420,8 +420,8 @@ export function PredictionDetailClient({
                       <div className="st-tug-dispute" style={{ width: `${disputePct}%` }} />
                     </div>
                     <div className="flex justify-between text-[12px] font-extrabold st-num">
-                      <span className="text-[#145E33]">{pred.confirmCount} confirm</span>
-                      <span className="text-[#912018]">{pred.disputeCount} dispute</span>
+                      <span className="text-[var(--win-fg)]">{pred.confirmCount} confirm</span>
+                      <span className="text-[var(--dispute-fg)]">{pred.disputeCount} dispute</span>
                     </div>
                   </div>
 

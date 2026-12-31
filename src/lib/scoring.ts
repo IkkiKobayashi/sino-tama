@@ -8,12 +8,12 @@ import {
 } from './types';
 
 const AVATAR_PALETTES = [
-  { bg: '#6B274F', fg: '#FFFFFF' }, // plum
-  { bg: '#1B7A43', fg: '#FFFFFF' }, // leaf green
-  { bg: '#B4690E', fg: '#FFFFFF' }, // sealed gold
-  { bg: '#2B5B84', fg: '#FFFFFF' }, // slate blue
-  { bg: '#91382E', fg: '#FFFFFF' }, // brick
-  { bg: '#4E5D52', fg: '#FFFFFF' }, // pine
+  { bg: '#047857', fg: '#FFFFFF' }, // emerald turf
+  { bg: '#0369A1', fg: '#FFFFFF' }, // arena blue
+  { bg: '#B45309', fg: '#FFFFFF' }, // sealed amber
+  { bg: '#BE123C', fg: '#FFFFFF' }, // crimson berry
+  { bg: '#4338CA', fg: '#FFFFFF' }, // night indigo
+  { bg: '#0F766E', fg: '#FFFFFF' }, // deep teal
 ] as const;
 
 export function getMemberAvatarColor(displayName: string): { bg: string; fg: string } {

@@ -113,17 +113,17 @@ export function NewPredictionClient({
       <div className="st-feed-grid">
         {/* Left: AI draft ideas + form */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#DFC9D6] bg-[#F6ECF2] px-3.5 py-2.5 text-[12.5px] text-[#5B2042] flex items-start gap-2">
+          <div className="rounded-xl border border-[var(--brand-line)] bg-[var(--brand-soft)] px-3.5 py-2.5 text-[12.5px] text-[var(--brand-text)] flex items-start gap-2">
             <ShieldCheck size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              <strong>Friendly rules:</strong> Nothing about bodies, health, finances/money, or relationships. Tagged friends can decline or delete anytime.
+              <strong className="text-[#F3F6FA]">Friendly rules:</strong> Nothing about bodies, health, finances/money, or relationships. Tagged friends can decline or delete anytime.
             </span>
           </div>
 
           <section className="st-card p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="m-0 text-[15.5px] font-extrabold text-[var(--ink)] flex items-center gap-1.5">
-                <Sparkles size={17} className="text-[var(--brand)]" aria-hidden="true" />
+                <Sparkles size={17} className="text-[var(--brand-text)]" aria-hidden="true" />
                 <span>Need a light prompt idea?</span>
               </h2>
               <span className="st-badge st-badge-neutral">Draft only</span>
@@ -235,7 +235,7 @@ export function NewPredictionClient({
             </div>
 
             {error && (
-              <div role="alert" className="rounded-xl border border-[#F3B8B2] bg-[var(--dispute-bg)] px-3.5 py-2.5 text-[13px] font-bold text-[var(--dispute-fg)]">
+              <div role="alert" className="rounded-xl border border-[var(--dispute-line)] bg-[var(--dispute-bg)] px-3.5 py-2.5 text-[13px] font-bold text-[var(--dispute-fg)]">
                 {error}
               </div>
             )}
@@ -253,12 +253,12 @@ export function NewPredictionClient({
           </div>
           <div className="st-spotlight">
             <div className="st-spotlight-head flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F5C563] text-[#4B1936] px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.05em]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6C445] text-[#1C1404] px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.05em]">
                 <Lock size={11} aria-hidden="true" />
                 Sealed slip
               </span>
               {taggedMember && (
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#F3F6FA]">
                   <MemberAvatar name={taggedMember.displayName} size={22} />
                   {taggedMember.displayName}
                 </span>

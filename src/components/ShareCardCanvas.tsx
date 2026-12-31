@@ -72,25 +72,27 @@ export function ShareCardCanvas(props: ShareCardProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#FBF9F2';
+    ctx.fillStyle = '#0F141B';
     ctx.fillRect(0, 0, 1080, 1080);
 
-    ctx.fillStyle = '#5B2042';
+    ctx.fillStyle = '#0D2E25';
     ctx.fillRect(0, 0, 1080, 210);
+    ctx.fillStyle = '#16C488';
+    ctx.fillRect(0, 206, 1080, 6);
 
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#F3F6FA';
     ctx.font = 'bold 58px sans-serif';
     ctx.fillText('Sino Tama?', 72, 112);
-    ctx.fillStyle = '#E8CEDA';
+    ctx.fillStyle = '#A7F3D0';
     ctx.font = '600 28px sans-serif';
     ctx.fillText('POINTS ONLY · NO MONEY · BARKADA LEAGUE', 72, 162);
 
     if (props.kind === 'result') {
-      ctx.fillStyle = '#665E57';
+      ctx.fillStyle = '#93A4B8';
       ctx.font = 'bold 28px sans-serif';
       ctx.fillText('RESOLVED PREDICTION', 72, 290);
 
-      ctx.fillStyle = '#231F20';
+      ctx.fillStyle = '#F3F6FA';
       ctx.font = 'bold 52px sans-serif';
       const lines = wrapCanvasText(ctx, props.prediction.question, 936);
       let y = 370;
@@ -99,18 +101,18 @@ export function ShareCardCanvas(props: ShareCardProps) {
         y += 66;
       }
 
-      ctx.fillStyle = '#E2F6EA';
+      ctx.fillStyle = '#0E2B21';
       ctx.fillRect(72, y + 24, 936, 128);
-      ctx.strokeStyle = '#1B7A43';
+      ctx.strokeStyle = '#16C488';
       ctx.lineWidth = 4;
       ctx.strokeRect(72, y + 24, 936, 128);
-      ctx.fillStyle = '#145E33';
+      ctx.fillStyle = '#6EE7B7';
       ctx.font = 'bold 26px sans-serif';
       ctx.fillText('CONFIRMED OUTCOME', 108, y + 72);
       ctx.font = 'bold 44px sans-serif';
       ctx.fillText(outcomeLabel, 108, y + 126);
 
-      ctx.fillStyle = '#231F20';
+      ctx.fillStyle = '#F3F6FA';
       ctx.font = 'bold 34px sans-serif';
       ctx.fillText(
         `Called it (+10 pts): ${winners.map((w) => w.displayName).join(', ') || 'None'}`,
@@ -118,27 +120,27 @@ export function ShareCardCanvas(props: ShareCardProps) {
         y + 228
       );
     } else {
-      ctx.fillStyle = '#665E57';
+      ctx.fillStyle = '#93A4B8';
       ctx.font = 'bold 28px sans-serif';
       ctx.fillText(`STANDINGS · ${props.leagueName.toUpperCase()}`, 72, 290);
 
       let y = 365;
       props.standings.slice(0, 5).forEach((entry, idx) => {
-        ctx.fillStyle = idx === 0 ? '#FEF4DA' : '#FFFFFF';
+        ctx.fillStyle = idx === 0 ? '#2B210E' : '#171F2A';
         ctx.fillRect(72, y, 936, 104);
-        ctx.strokeStyle = idx === 0 ? '#B4690E' : '#E8E2D2';
+        ctx.strokeStyle = idx === 0 ? '#C98212' : '#2A3647';
         ctx.lineWidth = 3;
         ctx.strokeRect(72, y, 936, 104);
 
-        ctx.fillStyle = '#5B2042';
+        ctx.fillStyle = idx === 0 ? '#FCD34D' : '#3FE0A8';
         ctx.font = 'bold 40px sans-serif';
         ctx.fillText(`#${idx + 1}`, 104, y + 66);
 
-        ctx.fillStyle = '#231F20';
+        ctx.fillStyle = '#F3F6FA';
         ctx.font = 'bold 38px sans-serif';
         ctx.fillText(entry.displayName, 200, y + 66);
 
-        ctx.fillStyle = '#6B274F';
+        ctx.fillStyle = idx === 0 ? '#FCD34D' : '#3FE0A8';
         ctx.font = 'bold 40px sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(`${entry.points} pts`, 972, y + 66);
@@ -147,7 +149,7 @@ export function ShareCardCanvas(props: ShareCardProps) {
       });
     }
 
-    ctx.fillStyle = '#665E57';
+    ctx.fillStyle = '#93A4B8';
     ctx.font = '600 24px sans-serif';
     ctx.fillText('Bragging rights only — generated locally on Sino Tama?', 72, 1018);
 
@@ -171,28 +173,28 @@ export function ShareCardCanvas(props: ShareCardProps) {
   }
 
   return (
-    <section className="st-card overflow-hidden border-[#DFC9D6]">
-      <div className="bg-[#5B2042] text-white px-4 py-3 flex items-center justify-between gap-2">
+    <section className="st-card overflow-hidden border-[var(--brand-line)]">
+      <div className="bg-[#0D2E25] border-b border-[var(--brand-line)] text-[#F3F6FA] px-4 py-3 flex items-center justify-between gap-2">
         <div className="st-display text-[16px] font-extrabold flex items-center gap-1.5">
           <Share2 size={16} aria-hidden="true" />
           <span>{props.kind === 'result' ? 'Shareable result card' : 'Shareable standings card'}</span>
         </div>
-        <span className="text-[11px] font-bold text-[#E8CEDA] uppercase tracking-[0.06em]">
+        <span className="text-[11px] font-bold text-[#A7F3D0] uppercase tracking-[0.06em]">
           1080×1080 PNG
         </span>
       </div>
 
-      <div className="p-4 bg-[#F3EFE4] space-y-3">
+      <div className="p-4 bg-[#0B1016] space-y-3">
         {/* Visual graphic card preview matching the exported PNG */}
-        <div className="rounded-2xl overflow-hidden border-2 border-[#5B2042] bg-[#FBF9F2] shadow-md max-w-[440px] mx-auto">
-          <div className="bg-[#5B2042] text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div className="rounded-2xl overflow-hidden border-2 border-[#16C488] bg-[#0F141B] shadow-md max-w-[440px] mx-auto">
+          <div className="bg-[#0D2E25] border-b border-[#16C488] text-[#F3F6FA] px-4 py-3 flex items-center justify-between gap-2">
             <div>
               <div className="st-display text-[18px] font-extrabold leading-tight">Sino Tama?</div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#E8CEDA]">
+              <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#A7F3D0]">
                 Points only · No money
               </div>
             </div>
-            <Trophy size={20} className="text-[#F5C563]" aria-hidden="true" />
+            <Trophy size={20} className="text-[#F6C445]" aria-hidden="true" />
           </div>
 
           <div className="p-4 space-y-3">
@@ -204,11 +206,11 @@ export function ShareCardCanvas(props: ShareCardProps) {
                 <div className="st-display text-[17px] font-extrabold leading-snug text-[var(--ink)]">
                   {props.prediction.question}
                 </div>
-                <div className="rounded-xl border-2 border-[#1B7A43] bg-[#E2F6EA] px-3 py-2.5">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#145E33]">
+                <div className="rounded-xl border-2 border-[#16C488] bg-[#0E2B21] px-3 py-2.5">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#6EE7B7]">
                     Confirmed outcome
                   </div>
-                  <div className="st-display text-[16px] font-extrabold text-[#145E33]">
+                  <div className="st-display text-[16px] font-extrabold text-[#6EE7B7]">
                     {outcomeLabel}
                   </div>
                 </div>
@@ -217,7 +219,7 @@ export function ShareCardCanvas(props: ShareCardProps) {
                   {winners.length > 0 ? (
                     <div className="flex flex-wrap items-center gap-1.5">
                       {winners.map((w) => (
-                        <span key={w.memberId} className="inline-flex items-center gap-1 rounded-full bg-white border border-[var(--line)] pl-0.5 pr-2 py-0.5 text-[11.5px] font-bold">
+                        <span key={w.memberId} className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-soft)] border border-[var(--line)] pl-0.5 pr-2 py-0.5 text-[11.5px] font-bold text-[var(--ink)]">
                           <MemberAvatar name={w.displayName} size={20} />
                           <span>{w.displayName}</span>
                         </span>
@@ -240,18 +242,18 @@ export function ShareCardCanvas(props: ShareCardProps) {
                       className="rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 text-[12.5px]"
                       style={
                         idx === 0
-                          ? { background: '#FEF4DA', borderColor: '#D7A13B' }
-                          : { background: '#FFFFFF', borderColor: 'var(--line)' }
+                          ? { background: '#2B210E', borderColor: '#C98212' }
+                          : { background: '#171F2A', borderColor: '#2A3647' }
                       }
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="st-display font-extrabold text-[var(--brand)] w-5">
+                        <span className="st-display font-extrabold w-5" style={{ color: idx === 0 ? '#FCD34D' : '#3FE0A8' }}>
                           #{idx + 1}
                         </span>
                         <MemberAvatar name={entry.displayName} size={22} />
-                        <span className="font-bold truncate">{entry.displayName}</span>
+                        <span className="font-bold truncate text-[#F3F6FA]">{entry.displayName}</span>
                       </div>
-                      <span className="st-display st-num font-extrabold text-[var(--brand)] shrink-0">
+                      <span className="st-display st-num font-extrabold shrink-0" style={{ color: idx === 0 ? '#FCD34D' : '#3FE0A8' }}>
                         {entry.points} pts
                       </span>
                     </div>

@@ -246,7 +246,7 @@ export function FeedClient({
     const waitingCount = Math.max(0, pred.totalMembers - pred.pickCount);
 
     const subjectBanner = isSubject ? (
-      <div className="rounded-xl border border-[#F3B8B2] bg-[var(--dispute-bg)] p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-xl border border-[var(--dispute-line)] bg-[var(--dispute-bg)] p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[12px] sm:text-[12.5px] font-bold text-[var(--dispute-fg)]">
           <ShieldAlert size={15} className="shrink-0" aria-hidden="true" />
           This call is about you — decline or delete anytime.
@@ -279,11 +279,11 @@ export function FeedClient({
         <article key={pred.id} className="st-spotlight">
           <div className="st-spotlight-head flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F5C563] text-[#4B1936] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.05em] whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6C445] text-[#1C1404] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.05em] whitespace-nowrap">
                 Closing next
               </span>
               {pred.subjectName && (
-                <span className="text-[12px] font-bold text-[#F3E5EC] truncate">
+                <span className="text-[12px] font-bold text-[#A7F3D0] truncate">
                   About {pred.subjectName}
                 </span>
               )}
@@ -313,7 +313,7 @@ export function FeedClient({
                     className="min-h-[48px] px-3.5 py-2.5 rounded-xl border-2 text-left text-[13.5px] font-bold cursor-pointer flex items-center justify-between gap-2 transition-colors"
                     style={
                       picked
-                        ? { background: 'var(--brand)', color: '#FFFFFF', borderColor: 'var(--brand)' }
+                        ? { background: 'var(--brand)', color: 'var(--brand-ink)', borderColor: 'var(--brand)' }
                         : { background: 'var(--surface-soft)', color: 'var(--ink)', borderColor: 'var(--line)' }
                     }
                   >
@@ -330,7 +330,7 @@ export function FeedClient({
               <AvatarStack names={pickerNames} waitingCount={waitingCount} size={26} showLock />
               <Link
                 href={`/predictions/${pred.id}`}
-                className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[var(--brand)] no-underline hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[var(--brand-text)] no-underline hover:underline whitespace-nowrap"
               >
                 <span>Open slip</span>
                 <ArrowRight size={14} aria-hidden="true" />
@@ -351,12 +351,12 @@ export function FeedClient({
 
       return (
         <article key={pred.id} className="st-court-card">
-          <div className="px-4 py-2.5 bg-[#F6ECF2] border-b border-[#DEC2D2] flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[#5B2042] uppercase tracking-[0.05em]">
+          <div className="px-4 py-2.5 bg-[var(--brand-soft)] border-b border-[var(--brand-line)] flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[var(--brand-text)] uppercase tracking-[0.05em]">
               <Scale size={14} aria-hidden="true" />
               <span>{pred.status === 'disputed' ? 'Disputed verdict' : 'Verdict court'}</span>
             </span>
-            <span className="text-[11.5px] font-bold text-[#6B274F]">
+            <span className="text-[11.5px] font-bold text-[var(--brand-text)]">
               Revealed · {pred.pickCount} picks
             </span>
           </div>
@@ -372,7 +372,7 @@ export function FeedClient({
               <div className="space-y-2 rounded-xl bg-[var(--surface-soft)] border border-[var(--line)] p-3">
                 <div className="text-[12.5px] text-[var(--ink-2)]">
                   Proposed by <strong>{pred.proposedByName}</strong>:{' '}
-                  <strong className="text-[var(--brand)]">{pred.options[pred.proposedOptionIndex]}</strong>
+                  <strong className="text-[var(--brand-text)]">{pred.options[pred.proposedOptionIndex]}</strong>
                 </div>
 
                 <div className="st-tug-track" role="img" aria-label={`${pred.confirmCount} confirm, ${pred.disputeCount} dispute`}>
@@ -381,8 +381,8 @@ export function FeedClient({
                 </div>
 
                 <div className="flex items-center justify-between text-[11.5px] font-bold st-num">
-                  <span className="text-[#145E33]">{pred.confirmCount} confirm</span>
-                  <span className="text-[#912018]">{pred.disputeCount} dispute</span>
+                  <span className="text-[var(--win-fg)]">{pred.confirmCount} confirm</span>
+                  <span className="text-[var(--dispute-fg)]">{pred.disputeCount} dispute</span>
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-0.5">
@@ -412,7 +412,7 @@ export function FeedClient({
               {renderReactions(pred)}
               <Link
                 href={`/predictions/${pred.id}`}
-                className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[var(--brand)] no-underline hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[var(--brand-text)] no-underline hover:underline whitespace-nowrap"
               >
                 <span>Flip picks</span>
                 <ArrowRight size={14} aria-hidden="true" />
@@ -432,12 +432,12 @@ export function FeedClient({
 
       return (
         <article key={pred.id} className="st-resolved-card">
-          <div className="px-4 py-2 bg-[#E2F6EA] border-b border-[#A6DDBD] flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[#145E33] uppercase tracking-[0.05em]">
+          <div className="px-4 py-2 bg-[var(--win-bg)] border-b border-[var(--win-line)] flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[var(--win-fg)] uppercase tracking-[0.05em]">
               <Trophy size={14} aria-hidden="true" />
               <span>Resolved · {pred.options[pred.resolvedOptionIndex]}</span>
             </span>
-            <span className="text-[11.5px] font-bold text-[#145E33]">+10 pts</span>
+            <span className="text-[11.5px] font-bold text-[var(--win-fg)]">+10 pts</span>
           </div>
 
           <div className="p-3.5 sm:p-5 space-y-2.5">
@@ -462,7 +462,7 @@ export function FeedClient({
                           className="st-split-fill"
                           style={{
                             width: `${row.pct}%`,
-                            background: isWin ? '#1B7A43' : '#C9C1B2',
+                            background: isWin ? 'var(--win-bar)' : '#475569',
                           }}
                         />
                       </div>
@@ -481,13 +481,13 @@ export function FeedClient({
                     <MemberAvatar key={w} name={w} size={24} />
                   ))}
                 </div>
-                <span className="text-[12px] font-bold text-[#145E33] truncate">
+                <span className="text-[12px] font-bold text-[var(--win-fg)] truncate">
                   {winners.length > 0 ? `Called it: ${winners.join(', ')}` : 'No winners'}
                 </span>
               </div>
               <Link
                 href={`/predictions/${pred.id}`}
-                className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[var(--brand)] no-underline hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[var(--brand-text)] no-underline hover:underline whitespace-nowrap"
               >
                 <span>Share card</span>
                 <ArrowRight size={14} aria-hidden="true" />
@@ -534,7 +534,7 @@ export function FeedClient({
                 className="min-h-[44px] px-3.5 py-2 rounded-xl border text-left text-[13.5px] font-bold cursor-pointer flex items-center justify-between gap-2 transition-colors"
                 style={
                   picked
-                    ? { background: 'var(--brand)', color: '#FFFFFF', borderColor: 'var(--brand)' }
+                    ? { background: 'var(--brand)', color: 'var(--brand-ink)', borderColor: 'var(--brand)' }
                     : { background: 'var(--surface-soft)', color: 'var(--ink)', borderColor: 'var(--line)' }
                 }
               >
@@ -551,7 +551,7 @@ export function FeedClient({
           <AvatarStack names={pickerNames} waitingCount={waitingCount} size={24} showLock />
           <Link
             href={`/predictions/${pred.id}`}
-            className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[var(--brand)] no-underline hover:underline whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[var(--brand-text)] no-underline hover:underline whitespace-nowrap"
           >
             <span>Details</span>
             <ArrowRight size={14} aria-hidden="true" />
@@ -587,10 +587,10 @@ export function FeedClient({
           href="/new"
           className="shrink-0 flex flex-col items-center gap-1 w-[58px] no-underline"
         >
-          <span className="inline-flex items-center justify-center h-10 w-10 rounded-full border-2 border-dashed border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]">
+          <span className="inline-flex items-center justify-center h-10 w-10 rounded-full border-2 border-dashed border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-text)]">
             <Plus size={18} aria-hidden="true" />
           </span>
-          <span className="text-[11px] font-bold text-[var(--brand)] truncate max-w-full">New call</span>
+          <span className="text-[11px] font-bold text-[var(--brand-text)] truncate max-w-full">New call</span>
         </Link>
         {members.map((m) => {
           const entry = standings.find((s) => s.memberId === m.id);
@@ -626,8 +626,8 @@ export function FeedClient({
               className="min-h-[40px] px-1 rounded-full border text-[12px] sm:text-[13px] font-bold cursor-pointer transition-colors"
               style={
                 active
-                  ? { background: 'var(--ink)', color: '#FFFFFF', borderColor: 'var(--ink)' }
-                  : { background: '#FFFFFF', color: 'var(--ink-2)', borderColor: 'var(--line)' }
+                  ? { background: 'var(--brand)', color: 'var(--brand-ink)', borderColor: 'var(--brand)' }
+                  : { background: 'var(--surface)', color: 'var(--ink-2)', borderColor: 'var(--line)' }
               }
             >
               {t.label}
@@ -637,7 +637,7 @@ export function FeedClient({
       </div>
 
       {toast && (
-        <div role="status" className="rounded-xl border border-[#A6DDBD] bg-[var(--win-bg)] px-3.5 py-2 text-[13px] font-bold text-[var(--win-fg)] flex items-center gap-2">
+        <div role="status" className="rounded-xl border border-[var(--win-line)] bg-[var(--win-bg)] px-3.5 py-2 text-[13px] font-bold text-[var(--win-fg)] flex items-center gap-2">
           <CheckCircle2 size={16} aria-hidden="true" />
           <span>{toast}</span>
         </div>
@@ -665,9 +665,9 @@ export function FeedClient({
         <aside className="st-rail-sticky space-y-3.5" aria-label="Your pick slip and standings">
           {/* Active Pick Slip */}
           <div className="st-card overflow-hidden">
-            <div className="bg-[#231F20] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+            <div className="bg-[#121923] border-b border-[var(--line)] text-[var(--ink)] px-4 py-2.5 flex items-center justify-between gap-2">
               <span className="st-display text-[14.5px] font-extrabold">My pick slip</span>
-              <span className="st-num text-[12px] font-bold text-[#F5C563]">
+              <span className="st-num text-[12px] font-bold text-[#FCD34D]">
                 {myStats?.points ?? 0} pts · <Flame size={12} className="inline" aria-hidden="true" /> {myStats?.currentStreak ?? 0}
               </span>
             </div>
@@ -687,7 +687,7 @@ export function FeedClient({
                       {call.question}
                     </div>
                     <div className="mt-1 flex items-center justify-between text-[11.5px]">
-                      <span className="font-extrabold text-[var(--brand)] truncate">
+                      <span className="font-extrabold text-[var(--brand-text)] truncate">
                         {call.myPickOptionIndex !== null ? call.options[call.myPickOptionIndex] : ''}
                       </span>
                       <span className="st-seal-stamp">Sealed</span>
@@ -705,10 +705,10 @@ export function FeedClient({
           <div className="st-card p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="m-0 text-[14.5px] font-extrabold text-[var(--ink)] flex items-center gap-1.5">
-                <Crown size={15} className="text-[#B4690E]" aria-hidden="true" />
+                <Crown size={15} className="text-[#F6C445]" aria-hidden="true" />
                 <span>Top barkada</span>
               </h3>
-              <Link href="/leaderboard" className="text-[12px] font-bold text-[var(--brand)] no-underline hover:underline">
+              <Link href="/leaderboard" className="text-[12px] font-bold text-[var(--brand-text)] no-underline hover:underline">
                 Full podium
               </Link>
             </div>
@@ -718,7 +718,8 @@ export function FeedClient({
                   key={s.memberId}
                   className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px]"
                   style={{
-                    background: idx === 0 ? '#FEF4DA' : 'var(--surface-soft)',
+                    background: idx === 0 ? 'var(--sealed-bg)' : 'var(--surface-soft)',
+                    border: idx === 0 ? '1px solid var(--sealed-line)' : '1px solid transparent',
                   }}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -726,7 +727,7 @@ export function FeedClient({
                     <MemberAvatar name={s.displayName} size={24} />
                     <span className="font-bold truncate">{s.displayName}</span>
                   </div>
-                  <span className="st-display st-num font-extrabold text-[var(--brand)] shrink-0">
+                  <span className="st-display st-num font-extrabold text-[var(--brand-text)] shrink-0">
                     {s.points}p
                   </span>
                 </div>

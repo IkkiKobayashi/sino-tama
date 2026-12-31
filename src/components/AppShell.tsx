@@ -25,10 +25,10 @@ const NAV_ITEMS = [
 function EnvelopeMark({ size = 32 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="3" y="7" width="30" height="22" rx="6" fill="#FBF9F2" stroke="#E8D8E0" strokeWidth="1.5" />
-      <path d="M4.5 10L18 20L31.5 10" stroke="#6B274F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="18" cy="20" r="5" fill="#B4690E" />
-      <path d="M18 17.2L18.8 19.1L20.8 19.3L19.3 20.6L19.8 22.6L18 21.5L16.2 22.6L16.7 20.6L15.2 19.3L17.2 19.1L18 17.2Z" fill="#FFF9EB" />
+      <rect x="3" y="7" width="30" height="22" rx="6" fill="#1E2836" stroke="#3FE0A8" strokeWidth="1.5" />
+      <path d="M4.5 10L18 20L31.5 10" stroke="#16C488" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="18" cy="20" r="5" fill="#E89B1C" />
+      <path d="M18 17.2L18.8 19.1L20.8 19.3L19.3 20.6L19.8 22.6L18 21.5L16.2 22.6L16.7 20.6L15.2 19.3L17.2 19.1L18 17.2Z" fill="#1C1404" />
     </svg>
   );
 }
@@ -98,7 +98,7 @@ export function AppShell({
 
         <div className="mt-auto space-y-2.5 pt-4">
           {dataMode === 'demo' && members.length > 0 && (
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-3">
+            <div className="rounded-2xl bg-white/5 border border-white/10 p-3">
               <label htmlFor="rail-member-switch" className="block text-[11px] font-bold uppercase tracking-[0.07em] text-[var(--rail-muted)] mb-1.5">
                 Demo member view
               </label>
@@ -118,7 +118,7 @@ export function AppShell({
             </div>
           )}
 
-          <div className="rounded-2xl bg-black/20 px-3 py-2.5 text-[12px] text-[var(--rail-fg)]">
+          <div className="rounded-2xl bg-black/30 border border-[var(--line-soft)] px-3 py-2.5 text-[12px] text-[var(--rail-fg)]">
             <strong className="block text-white">Points only · No money</strong>
             <span className="text-[var(--rail-muted)]">
               Picks stay sealed until lock. Tagged friends can decline anytime.
@@ -163,10 +163,10 @@ export function AppShell({
           {dataMode === 'demo' && (
             <div
               role="note"
-              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFC9D6] bg-[#F6ECF2] px-3 py-1.5 sm:px-3.5 sm:py-2 text-[12px] sm:text-[13px] text-[#5B2042]"
+              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--brand-line)] bg-[var(--brand-soft)] px-3 py-1.5 sm:px-3.5 sm:py-2 text-[12px] sm:text-[13px] text-[var(--brand-text)]"
             >
               <span>
-                <strong>Demo mode:</strong> Sample barkada &ldquo;{leagueName}&rdquo; — switch members to test hidden picks &amp; decline rights.
+                <strong className="text-[#F3F6FA]">Demo mode:</strong> Sample barkada &ldquo;{leagueName}&rdquo; — switch members to test hidden picks &amp; decline rights.
               </span>
             </div>
           )}

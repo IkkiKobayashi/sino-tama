@@ -26,13 +26,13 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
     title: 'Sino Tama?',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#5B2042',
+  themeColor: '#121923',
   width: 'device-width',
   initialScale: 1,
 };

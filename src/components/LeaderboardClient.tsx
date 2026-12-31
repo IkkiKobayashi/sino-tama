@@ -37,7 +37,7 @@ export function LeaderboardClient({
       {me && (
         <div
           className="rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[13.5px]"
-          style={{ background: 'var(--brand-soft)', borderColor: 'var(--brand-line)', color: 'var(--brand)' }}
+          style={{ background: 'var(--brand-soft)', borderColor: 'var(--brand-line)', color: 'var(--brand-text)' }}
         >
           <span className="font-extrabold">
             {gapToFirst === 0
@@ -67,7 +67,7 @@ export function LeaderboardClient({
             <div className="st-display text-[14.5px] font-extrabold text-[var(--ink)] mt-2 truncate">
               {second.displayName}
             </div>
-            <div className="st-display st-num text-[20px] font-extrabold text-[var(--brand)] leading-tight mt-0.5">
+            <div className="st-display st-num text-[20px] font-extrabold text-[var(--brand-text)] leading-tight mt-0.5">
               {second.points} <span className="text-[11px] text-[var(--muted)]">pts</span>
             </div>
             <div className="mt-1 inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[var(--sealed-fg)] st-num">
@@ -78,7 +78,7 @@ export function LeaderboardClient({
 
           {/* #1 center elevated */}
           <div className="st-podium-col st-podium-first">
-            <div className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#8A4F07] uppercase tracking-[0.06em] mb-1.5">
+            <div className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#FCD34D] uppercase tracking-[0.06em] mb-1.5">
               <Crown size={14} aria-hidden="true" />
               <span>#1 Leader</span>
             </div>
@@ -88,10 +88,10 @@ export function LeaderboardClient({
             <div className="st-display text-[16px] font-extrabold text-[var(--ink)] mt-2 truncate">
               {first.displayName}
             </div>
-            <div className="st-display st-num text-[26px] font-extrabold text-[#8A4F07] leading-tight mt-0.5">
+            <div className="st-display st-num text-[26px] font-extrabold text-[#FCD34D] leading-tight mt-0.5">
               {first.points} <span className="text-[12px] text-[var(--muted)]">pts</span>
             </div>
-            <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-[#8A4F07] st-num">
+            <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-[#FCD34D] st-num">
               <Trophy size={13} aria-hidden="true" />
               <span>{first.accuracyPct}% acc</span>
             </div>
@@ -108,7 +108,7 @@ export function LeaderboardClient({
             <div className="st-display text-[14px] font-extrabold text-[var(--ink)] mt-2 truncate">
               {third.displayName}
             </div>
-            <div className="st-display st-num text-[19px] font-extrabold text-[var(--brand)] leading-tight mt-0.5">
+            <div className="st-display st-num text-[19px] font-extrabold text-[var(--brand-text)] leading-tight mt-0.5">
               {third.points} <span className="text-[11px] text-[var(--muted)]">pts</span>
             </div>
             <div className="mt-1 inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[var(--sealed-fg)] st-num">
@@ -149,7 +149,7 @@ export function LeaderboardClient({
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="st-display st-num text-[21px] font-extrabold text-[var(--brand)] leading-none">
+                  <div className="st-display st-num text-[21px] font-extrabold text-[var(--brand-text)] leading-none">
                     {row.points} <span className="text-[11.5px] font-bold text-[var(--muted)]">pts</span>
                   </div>
                   <div className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--sealed-fg)] st-num">

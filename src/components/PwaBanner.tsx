@@ -29,7 +29,7 @@ export function PwaBanner() {
   if (isOnline) return null;
 
   return (
-    <div role="status" className="mb-3 rounded-xl border border-[#E5C982] bg-[var(--sealed-bg)] px-3.5 py-2 text-[12.5px] font-bold text-[var(--sealed-fg)] flex items-center gap-2">
+    <div role="status" className="mb-3 rounded-xl border border-[var(--sealed-line)] bg-[var(--sealed-bg)] px-3.5 py-2 text-[12.5px] font-bold text-[var(--sealed-fg)] flex items-center gap-2">
       <WifiOff size={15} className="shrink-0" aria-hidden="true" />
       <span>Offline ka ngayon. Reconnect before submitting picks or votes.</span>
     </div>

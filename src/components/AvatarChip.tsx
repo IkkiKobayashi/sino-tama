@@ -24,7 +24,7 @@ export function MemberAvatar({
         background: palette.bg,
         color: palette.fg,
         fontSize: Math.max(10, Math.round(size * 0.38)),
-        border: '2px solid #FFFFFF',
+        border: '2px solid var(--surface)',
       }}
       title={name}
       aria-label={name}
@@ -32,8 +32,8 @@ export function MemberAvatar({
       {initials}
       {showLock && (
         <span
-          className="absolute -bottom-0.5 -right-0.5 inline-flex items-center justify-center rounded-full bg-[#B4690E] text-white"
-          style={{ width: 13, height: 13, border: '1.5px solid #FFFFFF' }}
+          className="absolute -bottom-0.5 -right-0.5 inline-flex items-center justify-center rounded-full bg-[#E89B1C] text-[#1C1404]"
+          style={{ width: 13, height: 13, border: '1.5px solid var(--surface)' }}
         >
           <Lock size={7} strokeWidth={3} aria-hidden="true" />
         </span>
@@ -64,8 +64,8 @@ export function AvatarStack({
         ))}
         {extra > 0 && (
           <span
-            className="inline-flex items-center justify-center rounded-full bg-[#EFEADB] text-[#433B3D] text-[10px] font-extrabold"
-            style={{ width: size, height: size, border: '2px solid #FFFFFF' }}
+            className="inline-flex items-center justify-center rounded-full bg-[var(--slate-bg)] text-[var(--ink-2)] text-[10px] font-extrabold"
+            style={{ width: size, height: size, border: '2px solid var(--surface)' }}
           >
             +{extra}
           </span>

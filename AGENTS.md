@@ -20,7 +20,7 @@
 
 ## Design Direction (Friendly App Register)
 - **Type:** `Bricolage Grotesque` (headings, scores, streaks) + `Quicksand` (weight 600 body, tabular numerals for points/streaks/deadlines).
-- **Palette:** Canvas `#FBF9F2`, Surface `#FFFFFF`, Ink `#231F20`, Muted `#665E57`, Line `#E8E2D2`, Identity **fiesta berry-plum** `#6B274F` (rail `#5B2042`), Sealed gold `#B4690E` (`#FEF4DA`), Winning green `#1B7A43` (`#E2F6EA`), Dispute red `#B42318` (`#FEECEB`).
+- **Palette (Night-Game Charcoal & Electric Mint):** Canvas `#0F141B`, Surface `#171F2A`, Surface soft `#1E2836`, Rail `#121923`, Line `#2A3647`, Ink `#F3F6FA`, Muted `#93A4B8`, Identity **electric mint** `#16C488` (on-mint ink `#052319`, dark-surface mint text `#3FE0A8`), Sealed gold `#FCD34D` (`#2B210E`, bar `#E89B1C`), Winning green `#6EE7B7` (`#0E2B21`, bar `#16C488`), Dispute red `#FCA5A5` (`#31161A`, bar `#E54D4D`).
 - **Mark:** Custom inline SVG sealed prediction envelope with wax-stamp star.
 - **Layout (WagerLab-inspired):** Barkada quick-challenge avatar strip (`?about=<memberId>`), Closing Next spotlight slip with live countdown and `SEALED` stamp, sticky desktop right rail (`My pick slip`, `Top barkada` mini-podium, `Recent activity`), Tap-to-Flip ballot reveal cards post-lock, Confirm vs. Dispute tug-of-war bars, Top-3 podium hero on `/leaderboard`, visual graphic share-card preview, Live Slip Preview on `/new`, and Private Barkada Pass + member call-out roster on `/league`.
 - **Mobile-first:** Slim `48px` mobile header, 1-line Demo bar with member switcher, Closing Next spotlight slip above the fold at `360x800`, 4-tab bottom bar (`Feed`, `New`, `Scores`, `Barkada`).
