@@ -280,6 +280,16 @@ a {
   border-color: #A6DDBD;
 }
 
+.st-desktop-only {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .st-desktop-only {
+    display: inline-flex;
+  }
+}
+
 .st-member-select {
   background: #FFFFFF;
   color: var(--ink);
@@ -362,7 +372,7 @@ a {
 
 .st-tabs-4 {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 0.74fr 0.9fr 0.98fr 1.28fr;
   gap: 6px;
 }
 

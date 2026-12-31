@@ -123,7 +123,7 @@ export function FeedClient({
             Sealed barkada calls — picks reveal together at lock.
           </p>
         </div>
-        <Link href="/new" className="st-btn st-btn-brand hidden sm:inline-flex">
+        <Link href="/new" className="st-btn st-btn-brand st-desktop-only">
           <PlusCircle size={17} aria-hidden="true" />
           <span>New prediction</span>
         </Link>
@@ -162,7 +162,7 @@ export function FeedClient({
               type="button"
               aria-pressed={active}
               onClick={() => setFilter(t.id)}
-              className="min-h-[40px] rounded-full border text-[13px] font-bold cursor-pointer transition-colors"
+              className="min-h-[40px] px-1 rounded-full border text-[12px] sm:text-[13px] font-bold cursor-pointer transition-colors"
               style={
                 active
                   ? { background: 'var(--ink)', color: '#FFFFFF', borderColor: 'var(--ink)' }

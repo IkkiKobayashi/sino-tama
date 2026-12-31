@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { PlusCircle, Sparkles, Trophy, Users } from 'lucide-react';
 import type { LeagueMember } from '@/lib/types';
+import { PwaBanner } from './PwaBanner';
 
 interface AppShellProps {
   dataMode: 'demo' | 'supabase';
@@ -158,6 +159,7 @@ export function AppShell({
 
       <main className="st-main">
         <div className="st-container">
+          <PwaBanner />
           {dataMode === 'demo' && (
             <div
               role="note"

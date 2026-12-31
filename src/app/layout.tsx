@@ -23,6 +23,12 @@ export const metadata: Metadata = {
   title: 'Sino Tama? — Private Barkada Predictions',
   description:
     'Private friendship prediction league with hidden picks, dispute votes, points, and streaks. Points only, no money.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Sino Tama?',
+  },
 };
 
 export const viewport: Viewport = {
