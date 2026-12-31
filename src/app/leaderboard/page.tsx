@@ -1,4 +1,5 @@
 import { LeaderboardClient } from '@/components/LeaderboardClient';
+import { ShareCardCanvas } from '@/components/ShareCardCanvas';
 import { getActiveMemberSession } from '@/lib/memberAuth';
 import { getLeaderboardForLeague, getLeagueSnapshot } from '@/lib/store';
 
@@ -16,6 +17,13 @@ export default async function LeaderboardPage() {
       leagueName={league?.name ?? 'Ligao Saturday Merienda'}
       standings={standings}
       currentMemberId={session.memberId}
+      shareSlot={
+        <ShareCardCanvas
+          kind="standings"
+          leagueName={league?.name ?? 'Ligao Saturday Merienda'}
+          standings={standings}
+        />
+      }
     />
   );
 }

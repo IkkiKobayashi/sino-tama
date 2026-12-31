@@ -39,7 +39,7 @@ const BLOCK_RULES: Array<{
     label: 'dating or romantic relationships',
     patterns: [
       /\b(break\s?up|boyfriend|girlfriend|bf|gf|ex|cheating|cheat|third\s?party|affair|crush|marry|wedding|divorce|annul|single|taken|situationship|ghosted|date|dating|kiss|romance|lovelife|love\s?life)\b/i,
-      /\b(mag|nag|pa|ma|hi|ka|na)?(hiwalay|jowa|ligaw|kabit|kasal|halik)\w*\b/i,
+      /\b(maghi|naghi|mag|nag|pa|ma|hi|ka|na)?(hiwalay|jowa|ligaw|kabit|kasal|halik)\w*\b/i,
     ],
   },
 ];

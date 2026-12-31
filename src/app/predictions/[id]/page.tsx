@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { PredictionDetailClient } from '@/components/PredictionDetailClient';
+import { ShareCardCanvas } from '@/components/ShareCardCanvas';
 import { getActiveMemberSession } from '@/lib/memberAuth';
 import { getPublicPredictionById } from '@/lib/store';
 
@@ -22,6 +23,11 @@ export default async function PredictionDetailPage({
     <PredictionDetailClient
       initialPrediction={prediction}
       currentMemberId={session.memberId}
+      extraShareSlot={
+        prediction.status === 'resolved' ? (
+          <ShareCardCanvas kind="result" prediction={prediction} />
+        ) : undefined
+      }
     />
   );
 }

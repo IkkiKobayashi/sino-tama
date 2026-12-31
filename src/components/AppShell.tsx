@@ -106,7 +106,7 @@ export function AppShell({
                 value={currentMemberId}
                 disabled={switching}
                 onChange={(e) => handleSwitchMember(e.target.value)}
-                className="w-full min-h-[38px] rounded-lg bg-white text-[var(--ink)] px-2.5 text-[13.5px] font-bold border-0 cursor-pointer"
+                className="st-member-select w-full min-h-[38px] rounded-lg px-2.5 text-[13.5px] font-bold"
               >
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -145,7 +145,7 @@ export function AppShell({
             value={currentMemberId}
             disabled={switching}
             onChange={(e) => handleSwitchMember(e.target.value)}
-            className="min-h-[34px] max-w-[126px] rounded-full bg-white text-[var(--ink)] px-2.5 text-[12px] font-bold border-0 shrink-0"
+            className="st-member-select min-h-[34px] max-w-[126px] rounded-full px-2.5 text-[12px] font-bold shrink-0"
           >
             {members.map((m) => (
               <option key={m.id} value={m.id}>

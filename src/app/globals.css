@@ -280,6 +280,13 @@ a {
   border-color: #A6DDBD;
 }
 
+.st-member-select {
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
 .st-input,
 .st-select,
 .st-textarea {
