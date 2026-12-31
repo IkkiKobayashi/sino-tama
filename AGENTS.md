@@ -2,7 +2,7 @@
 
 - **Folder:** `sino-tama/`
 - **Local port:** `3005`
-- **Git rule:** Local commits only. **Zero remotes, never push, never deploy.**
+- **Git rule:** Published to `https://github.com/IkkiKobayashi/sino-tama` per direct user request. Do not deploy online without explicit approval.
 
 ## Scope & Guardrails
 - **Purpose:** Private barkada friendship prediction league for Albay / Filipino friend groups. **Points only · No money** (no currency, wagers, or gambling terminology anywhere).

@@ -2,8 +2,6 @@
 
 A private, **points-only (no money)** barkada friendship prediction league built for Albay / Filipino friend groups.
 
-> **Local-only repository:** Committed locally with zero git remotes and not pushed or deployed online.
-
 ## Problem
 Barkada predictions in group chats get lost, people copy each other's picks before the deadline, and arguments break out over what actually happened. **Sino Tama?** seals everyone's pick until lock, reveals them together, lets members confirm or dispute outcomes, tracks points & streaks, and protects friends with an instant Decline/Delete consent right.
 
