@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build/
+next-env.d.ts
+
+# Local env & secrets (never commit)
+.env
+.env*.local
+!.env.example
+
+# Local Demo Mode runtime store
+.demo-data/
+
+# Testing / logs
+coverage/
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
