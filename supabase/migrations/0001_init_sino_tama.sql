@@ -320,3 +320,53 @@ create policy "prompt_flags_host_read"
         and m.role = 'host'
     )
   );
+
+-- 7. Lightweight barkada reactions on prediction cards
+create table if not exists public.prediction_reactions (
+  id uuid primary key default gen_random_uuid(),
+  prediction_id uuid not null references public.predictions(id) on delete cascade,
+  member_id uuid not null references public.league_members(id) on delete cascade,
+  reaction text not null check (reaction in ('sabi_ko_na', 'bold_call', 'sus')),
+  created_at timestamptz not null default now(),
+  unique (prediction_id, member_id, reaction)
+);
+
+create index if not exists idx_prediction_reactions_pred on public.prediction_reactions (prediction_id);
+
+alter table public.prediction_reactions enable row level security;
+
+create policy "reactions_member_select"
+  on public.prediction_reactions
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.predictions p
+      where p.id = prediction_reactions.prediction_id
+        and (select public.is_league_member(p.league_id))
+    )
+  );
+
+create policy "reactions_owner_insert"
+  on public.prediction_reactions
+  for insert
+  to authenticated
+  with check (
+    exists (
+      select 1 from public.league_members m
+      where m.id = prediction_reactions.member_id
+        and m.user_id = (select auth.uid())
+    )
+  );
+
+create policy "reactions_owner_delete"
+  on public.prediction_reactions
+  for delete
+  to authenticated
+  using (
+    exists (
+      select 1 from public.league_members m
+      where m.id = prediction_reactions.member_id
+        and m.user_id = (select auth.uid())
+    )
+  );

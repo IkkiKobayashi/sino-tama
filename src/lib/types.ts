@@ -11,6 +11,15 @@ export const PREDICTION_STATUSES = [
 ] as const;
 export type PredictionStatus = (typeof PREDICTION_STATUSES)[number];
 
+export const REACTION_KEYS = ['sabi_ko_na', 'bold_call', 'sus'] as const;
+export type ReactionKey = (typeof REACTION_KEYS)[number];
+
+export const REACTION_LABELS: Record<ReactionKey, string> = {
+  sabi_ko_na: 'Sabi ko na',
+  bold_call: 'Bold call',
+  sus: 'Sus',
+};
+
 export interface League {
   id: string;
   name: string;
@@ -71,6 +80,7 @@ export interface Prediction {
   updatedAt: string;
   picks: Pick[];
   votes: ResultVote[];
+  reactions?: Partial<Record<ReactionKey, string[]>>;
 }
 
 /**
@@ -120,6 +130,9 @@ export interface PredictionPublicView {
   disputeCount: number;
   myVote: 'confirm' | 'dispute' | null;
   flagCount: number;
+  reactionCounts: Record<ReactionKey, number>;
+  myReactions: ReactionKey[];
+  waitingMemberNames: string[];
 }
 
 export interface LeaderboardEntry {
@@ -170,6 +183,10 @@ export const subjectActionSchema = z.object({
 
 export const flagPromptSchema = z.object({
   reason: z.string().trim().min(3, 'Add a short reason.').max(240),
+});
+
+export const toggleReactionSchema = z.object({
+  reaction: z.enum(REACTION_KEYS),
 });
 
 export const STATUS_LABELS: Record<PredictionStatus, string> = {

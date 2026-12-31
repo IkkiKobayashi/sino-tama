@@ -3,7 +3,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { validateSafePrompt } from '@/lib/safety';
-import { computeLeaderboard, toPublicPredictionView } from '@/lib/scoring';
+import {
+  computeLeaderboard,
+  computeOptionSplit,
+  formatCountdownParts,
+  toPublicPredictionView,
+} from '@/lib/scoring';
 import {
   createPrediction,
   getLeagueSnapshot,
@@ -11,6 +16,7 @@ import {
   performSubjectAction,
   proposeOutcome,
   submitPick,
+  toggleReaction,
   voteOnResult,
 } from '@/lib/store';
 import type { Prediction } from '@/lib/types';
@@ -195,5 +201,113 @@ describe('Store concurrency, dispute voting, scoring, and subject consent', () =
     expect(allowed.ok).toBe(true);
     const list = await listPublicPredictions('demo-league-ligao', 'demo-m-jm', false);
     expect(list.some((p) => p.id === 'demo-pred-1')).toBe(false);
+  });
+});
+
+describe('WagerLab redesign helpers (reactions, countdowns, option splits)', () => {
+  it('toggles member reactions on and off cleanly', async () => {
+    const added = await toggleReaction({
+      predictionId: 'demo-pred-2',
+      memberId: 'demo-m-jm',
+      reaction: 'bold_call',
+    });
+    expect(added.ok).toBe(true);
+    if (!added.ok) return;
+    expect(added.view.myReactions).toContain('bold_call');
+    const afterAddCount = added.view.reactionCounts.bold_call;
+
+    const addedSecond = await toggleReaction({
+      predictionId: 'demo-pred-2',
+      memberId: 'demo-m-bea',
+      reaction: 'bold_call',
+    });
+    expect(addedSecond.ok).toBe(true);
+    if (!addedSecond.ok) return;
+    expect(addedSecond.view.reactionCounts.bold_call).toBe(afterAddCount + 1);
+
+    const removed = await toggleReaction({
+      predictionId: 'demo-pred-2',
+      memberId: 'demo-m-jm',
+      reaction: 'bold_call',
+    });
+    expect(removed.ok).toBe(true);
+    if (!removed.ok) return;
+    expect(removed.view.myReactions).not.toContain('bold_call');
+    expect(removed.view.reactionCounts.bold_call).toBe(afterAddCount);
+  });
+
+  it('formats countdown parts for past, urgent (<1h), hours, and days', () => {
+    const now = Date.UTC(2026, 11, 31, 6, 0, 0);
+
+    expect(formatCountdownParts(new Date(now - 5_000).toISOString(), now)).toEqual({
+      locked: true,
+      label: 'Locked',
+      urgent: false,
+    });
+
+    const underHour = formatCountdownParts(new Date(now + (14 * 60 + 5) * 1000).toISOString(), now);
+    expect(underHour).toEqual({
+      locked: false,
+      label: '14m 05s',
+      urgent: true,
+    });
+
+    const hoursAhead = formatCountdownParts(
+      new Date(now + (2 * 3600 + 3 * 60 + 9) * 1000).toISOString(),
+      now
+    );
+    expect(hoursAhead).toEqual({
+      locked: false,
+      label: '2h 03m 09s',
+      urgent: false,
+    });
+
+    const daysAhead = formatCountdownParts(
+      new Date(now + (2 * 86400 + 5 * 3600 + 7 * 60) * 1000).toISOString(),
+      now
+    );
+    expect(daysAhead).toEqual({
+      locked: false,
+      label: '2d 5h 07m',
+      urgent: false,
+    });
+  });
+
+  it('returns empty option split before lock and accurate percentages after lock', () => {
+    const baseOptions = ['Maaga siya', 'Sakto lang', 'Late ulit'];
+    const revealedPicks = [
+      { memberId: 'm1', displayName: 'JM', optionIndex: 0, optionLabel: 'Maaga siya', updatedAt: '' },
+      { memberId: 'm2', displayName: 'Bea', optionIndex: 0, optionLabel: 'Maaga siya', updatedAt: '' },
+      { memberId: 'm3', displayName: 'Jomar', optionIndex: 2, optionLabel: 'Late ulit', updatedAt: '' },
+      { memberId: 'm4', displayName: 'Kyla', optionIndex: 0, optionLabel: 'Maaga siya', updatedAt: '' },
+    ];
+
+    expect(
+      computeOptionSplit({
+        isLocked: false,
+        options: baseOptions,
+        revealedPicks,
+      })
+    ).toEqual([]);
+
+    expect(
+      computeOptionSplit({
+        isLocked: true,
+        options: baseOptions,
+        revealedPicks: [],
+      })
+    ).toEqual([]);
+
+    expect(
+      computeOptionSplit({
+        isLocked: true,
+        options: baseOptions,
+        revealedPicks,
+      })
+    ).toEqual([
+      { index: 0, label: 'Maaga siya', count: 3, pct: 75 },
+      { index: 1, label: 'Sakto lang', count: 0, pct: 0 },
+      { index: 2, label: 'Late ulit', count: 1, pct: 25 },
+    ]);
   });
 });

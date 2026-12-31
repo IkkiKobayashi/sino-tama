@@ -14,6 +14,7 @@ import type {
   Prediction,
   PredictionPublicView,
   PromptFlag,
+  ReactionKey,
 } from './types';
 
 function getDemoStorePath(): string {
@@ -152,6 +153,7 @@ export async function createPrediction(input: {
       updatedAt: now,
       picks: [],
       votes: [],
+      reactions: { sabi_ko_na: [], bold_call: [], sus: [] },
     };
     state.predictions.unshift(record);
     return toPublicPredictionView(record, members, input.createdByMemberId, 0);
@@ -327,6 +329,31 @@ export async function performSubjectAction(input: {
     pred.resolvedOptionIndex = null;
     pred.updatedAt = new Date().toISOString();
     return { ok: true, status: 'declined' };
+  });
+}
+
+export async function toggleReaction(input: {
+  predictionId: string;
+  memberId: string;
+  reaction: ReactionKey;
+}): Promise<{ ok: true; view: PredictionPublicView } | { ok: false; status: number; error: string }> {
+  return withLock((state) => {
+    const pred = state.predictions.find((p) => p.id === input.predictionId);
+    if (!pred || pred.status === 'hidden' || pred.status === 'declined') {
+      return { ok: false, status: 404, error: 'Prediction not found.' };
+    }
+    if (!pred.reactions) {
+      pred.reactions = { sabi_ko_na: [], bold_call: [], sus: [] };
+    }
+    const list = pred.reactions[input.reaction] ?? [];
+    if (list.includes(input.memberId)) {
+      pred.reactions[input.reaction] = list.filter((id) => id !== input.memberId);
+    } else {
+      pred.reactions[input.reaction] = [...list, input.memberId];
+    }
+    const members = state.members.filter((m) => m.leagueId === pred.leagueId);
+    const flagCount = state.flags.filter((f) => f.predictionId === pred.id).length;
+    return { ok: true, view: toPublicPredictionView(pred, members, input.memberId, flagCount) };
   });
 }
 

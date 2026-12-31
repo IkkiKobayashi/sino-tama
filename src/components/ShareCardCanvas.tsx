@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy, Download, Share2 } from 'lucide-react';
+import { Check, Copy, Download, Share2, Trophy } from 'lucide-react';
 import type { LeaderboardEntry, PredictionPublicView } from '@/lib/types';
+import { MemberAvatar } from './AvatarChip';
 
 type ShareCardProps =
   | {
@@ -40,17 +41,22 @@ export function ShareCardCanvas(props: ShareCardProps) {
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
 
+  const winners =
+    props.kind === 'result'
+      ? props.prediction.revealedPicks.filter(
+          (p) => p.optionIndex === props.prediction.resolvedOptionIndex
+        )
+      : [];
+
+  const outcomeLabel =
+    props.kind === 'result' && props.prediction.resolvedOptionIndex !== null
+      ? props.prediction.options[props.prediction.resolvedOptionIndex]
+      : 'Pending';
+
   const summaryText =
     props.kind === 'result'
-      ? `Sino Tama? Result\n"${props.prediction.question}"\nOutcome: ${
-          props.prediction.resolvedOptionIndex !== null
-            ? props.prediction.options[props.prediction.resolvedOptionIndex]
-            : 'Pending'
-        }\nWinners: ${
-          props.prediction.revealedPicks
-            .filter((p) => p.optionIndex === props.prediction.resolvedOptionIndex)
-            .map((p) => p.displayName)
-            .join(', ') || 'None'
+      ? `Sino Tama? Result\n"${props.prediction.question}"\nOutcome: ${outcomeLabel}\nWinners: ${
+          winners.map((p) => p.displayName).join(', ') || 'None'
         }\n(Points only · No money)`
       : `Sino Tama? — ${props.leagueName}\n` +
         props.standings
@@ -66,11 +72,9 @@ export function ShareCardCanvas(props: ShareCardProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Warm sunlit linen background
     ctx.fillStyle = '#FBF9F2';
     ctx.fillRect(0, 0, 1080, 1080);
 
-    // Top plum header band
     ctx.fillStyle = '#5B2042';
     ctx.fillRect(0, 0, 1080, 210);
 
@@ -82,14 +86,6 @@ export function ShareCardCanvas(props: ShareCardProps) {
     ctx.fillText('POINTS ONLY · NO MONEY · BARKADA LEAGUE', 72, 162);
 
     if (props.kind === 'result') {
-      const winnerLabel =
-        props.prediction.resolvedOptionIndex !== null
-          ? props.prediction.options[props.prediction.resolvedOptionIndex]
-          : 'Unresolved';
-      const winners = props.prediction.revealedPicks
-        .filter((p) => p.optionIndex === props.prediction.resolvedOptionIndex)
-        .map((p) => p.displayName);
-
       ctx.fillStyle = '#665E57';
       ctx.font = 'bold 28px sans-serif';
       ctx.fillText('RESOLVED PREDICTION', 72, 290);
@@ -103,7 +99,6 @@ export function ShareCardCanvas(props: ShareCardProps) {
         y += 66;
       }
 
-      // Outcome pill box
       ctx.fillStyle = '#E2F6EA';
       ctx.fillRect(72, y + 24, 936, 128);
       ctx.strokeStyle = '#1B7A43';
@@ -113,11 +108,15 @@ export function ShareCardCanvas(props: ShareCardProps) {
       ctx.font = 'bold 26px sans-serif';
       ctx.fillText('CONFIRMED OUTCOME', 108, y + 72);
       ctx.font = 'bold 44px sans-serif';
-      ctx.fillText(winnerLabel, 108, y + 126);
+      ctx.fillText(outcomeLabel, 108, y + 126);
 
       ctx.fillStyle = '#231F20';
       ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(`Called it (+10 pts): ${winners.join(', ') || 'None'}`, 72, y + 228);
+      ctx.fillText(
+        `Called it (+10 pts): ${winners.map((w) => w.displayName).join(', ') || 'None'}`,
+        72,
+        y + 228
+      );
     } else {
       ctx.fillStyle = '#665E57';
       ctx.font = 'bold 28px sans-serif';
@@ -165,7 +164,7 @@ export function ShareCardCanvas(props: ShareCardProps) {
     try {
       await navigator.clipboard.writeText(summaryText);
     } catch {
-      // Fallback ignored silently if clipboard blocked
+      // ignore blocked clipboard
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -174,20 +173,100 @@ export function ShareCardCanvas(props: ShareCardProps) {
   return (
     <section className="st-card overflow-hidden border-[#DFC9D6]">
       <div className="bg-[#5B2042] text-white px-4 py-3 flex items-center justify-between gap-2">
-        <div>
-          <div className="st-display text-[17px] font-extrabold leading-tight flex items-center gap-1.5">
-            <Share2 size={16} aria-hidden="true" />
-            <span>{props.kind === 'result' ? 'Shareable result card' : 'Shareable standings card'}</span>
-          </div>
-          <div className="text-[11.5px] text-[#E8CEDA]">Points only · No money · 1080×1080 PNG</div>
+        <div className="st-display text-[16px] font-extrabold flex items-center gap-1.5">
+          <Share2 size={16} aria-hidden="true" />
+          <span>{props.kind === 'result' ? 'Shareable result card' : 'Shareable standings card'}</span>
         </div>
+        <span className="text-[11px] font-bold text-[#E8CEDA] uppercase tracking-[0.06em]">
+          1080×1080 PNG
+        </span>
       </div>
 
-      <div className="p-4 space-y-3 bg-[#FBF9F2]">
-        <div className="rounded-xl border border-[var(--line)] bg-white p-3.5 text-[13px] whitespace-pre-line text-[var(--ink-2)]">
-          {summaryText}
+      <div className="p-4 bg-[#F3EFE4] space-y-3">
+        {/* Visual graphic card preview matching the exported PNG */}
+        <div className="rounded-2xl overflow-hidden border-2 border-[#5B2042] bg-[#FBF9F2] shadow-md max-w-[440px] mx-auto">
+          <div className="bg-[#5B2042] text-white px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div className="st-display text-[18px] font-extrabold leading-tight">Sino Tama?</div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#E8CEDA]">
+                Points only · No money
+              </div>
+            </div>
+            <Trophy size={20} className="text-[#F5C563]" aria-hidden="true" />
+          </div>
+
+          <div className="p-4 space-y-3">
+            {props.kind === 'result' ? (
+              <>
+                <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                  Resolved prediction
+                </div>
+                <div className="st-display text-[17px] font-extrabold leading-snug text-[var(--ink)]">
+                  {props.prediction.question}
+                </div>
+                <div className="rounded-xl border-2 border-[#1B7A43] bg-[#E2F6EA] px-3 py-2.5">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#145E33]">
+                    Confirmed outcome
+                  </div>
+                  <div className="st-display text-[16px] font-extrabold text-[#145E33]">
+                    {outcomeLabel}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <span className="text-[12px] font-bold text-[var(--ink-2)]">Called it:</span>
+                  {winners.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {winners.map((w) => (
+                        <span key={w.memberId} className="inline-flex items-center gap-1 rounded-full bg-white border border-[var(--line)] pl-0.5 pr-2 py-0.5 text-[11.5px] font-bold">
+                          <MemberAvatar name={w.displayName} size={20} />
+                          <span>{w.displayName}</span>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-[12px] text-[var(--muted)]">None this round</span>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                  {props.leagueName}
+                </div>
+                <div className="space-y-1.5">
+                  {props.standings.slice(0, 5).map((entry, idx) => (
+                    <div
+                      key={entry.memberId}
+                      className="rounded-lg border px-2.5 py-1.5 flex items-center justify-between gap-2 text-[12.5px]"
+                      style={
+                        idx === 0
+                          ? { background: '#FEF4DA', borderColor: '#D7A13B' }
+                          : { background: '#FFFFFF', borderColor: 'var(--line)' }
+                      }
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="st-display font-extrabold text-[var(--brand)] w-5">
+                          #{idx + 1}
+                        </span>
+                        <MemberAvatar name={entry.displayName} size={22} />
+                        <span className="font-bold truncate">{entry.displayName}</span>
+                      </div>
+                      <span className="st-display st-num font-extrabold text-[var(--brand)] shrink-0">
+                        {entry.points} pts
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="px-4 py-2 border-t border-dashed border-[var(--line)] text-[10.5px] text-[var(--muted)] text-center">
+            Bragging rights only · Generated locally on Sino Tama?
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
+
+        <div className="flex flex-wrap justify-center gap-2">
           <button type="button" onClick={downloadPng} className="st-btn st-btn-brand">
             {downloaded ? <Check size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
             <span>{downloaded ? 'Saved PNG' : 'Download PNG'}</span>

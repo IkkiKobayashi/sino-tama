@@ -21,6 +21,7 @@ export default async function HomePage() {
     <FeedClient
       initialPredictions={predictions}
       standings={standings}
+      members={members}
       currentMemberId={me?.id ?? 'demo-m-jm'}
       currentMemberName={me?.displayName ?? 'JM'}
     />

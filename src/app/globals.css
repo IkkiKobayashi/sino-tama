@@ -128,7 +128,7 @@ a {
 }
 
 .st-container {
-  max-width: 980px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
@@ -374,6 +374,230 @@ a {
   display: grid;
   grid-template-columns: 0.74fr 0.9fr 0.98fr 1.28fr;
   gap: 6px;
+}
+
+/* WagerLab-inspired social matchup / ticket / podium styles */
+.st-feed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) 310px;
+  gap: 18px;
+  align-items: start;
+}
+
+.st-feed-grid > * {
+  min-width: 0;
+}
+
+.st-rail-sticky {
+  position: sticky;
+  top: 20px;
+}
+
+@media (max-width: 1080px) {
+  .st-feed-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-rail-sticky {
+    position: static;
+  }
+}
+
+.st-avatar-rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.st-avatar-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.st-spotlight {
+  background: var(--surface);
+  border: 2px solid var(--brand);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px -12px rgba(91, 32, 66, 0.34);
+  min-width: 0;
+}
+
+.st-spotlight-head {
+  background: linear-gradient(135deg, #5B2042 0%, #7B2E5A 100%);
+  color: #FFFFFF;
+  padding: 12px 16px;
+}
+
+.st-court-card {
+  background: var(--surface);
+  border: 1.5px solid #DEC2D2;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.st-resolved-card {
+  background: var(--surface);
+  border: 1.5px solid #A6DDBD;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.st-ticket-divider {
+  border-top: 1.5px dashed var(--line);
+  margin: 0;
+}
+
+.st-tug-track {
+  display: flex;
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--slate-bg);
+}
+
+.st-tug-confirm {
+  background: #1B7A43;
+  transition: width 280ms ease-out;
+}
+
+.st-tug-dispute {
+  background: #B42318;
+  transition: width 280ms ease-out;
+}
+
+.st-split-track {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--slate-bg);
+}
+
+.st-split-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 300ms ease-out;
+}
+
+/* Interactive tap-to-flip ballot reveal */
+.st-flip-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  perspective: 900px;
+}
+
+.st-flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 340ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.st-flip-inner[data-flipped="true"] {
+  transform: rotateX(180deg);
+}
+
+.st-flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.st-flip-back {
+  transform: rotateX(180deg);
+}
+
+/* Podium hero */
+.st-podium-3 {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  gap: 8px;
+  align-items: end;
+}
+
+.st-podium-col {
+  border-radius: 18px 18px 12px 12px;
+  padding: 12px 8px;
+  text-align: center;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.st-podium-first {
+  background: linear-gradient(180deg, #FFF7E0 0%, #FFFFFF 100%);
+  border-color: #D7A13B;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  box-shadow: 0 8px 20px -10px rgba(180, 105, 14, 0.35);
+}
+
+.st-podium-second {
+  background: linear-gradient(180deg, #F3F2EE 0%, #FFFFFF 100%);
+}
+
+.st-podium-third {
+  background: linear-gradient(180deg, #F7EFE6 0%, #FFFFFF 100%);
+}
+
+.st-seal-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #FEF4DA;
+  color: #7D4404;
+  border: 1.5px solid #D7A13B;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  animation: stStampPop 220ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+@keyframes stStampPop {
+  from { opacity: 0; transform: scale(1.28) rotate(-4deg); }
+  to { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
+
+.st-react-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.st-react-chip[aria-pressed="true"] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
 }
 
 @media (max-width: 760px) {

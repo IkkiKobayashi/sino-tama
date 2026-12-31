@@ -66,6 +66,11 @@ export function createDemoSeed(): DemoStoreState {
         },
       ],
       votes: [],
+      reactions: {
+        sabi_ko_na: ['demo-m-bea'],
+        bold_call: ['demo-m-jm'],
+        sus: ['demo-m-paolo'],
+      },
     },
     {
       id: 'demo-pred-2',
@@ -127,6 +132,11 @@ export function createDemoSeed(): DemoStoreState {
           createdAt: isoOffsetHours(-1),
         },
       ],
+      reactions: {
+        sabi_ko_na: ['demo-m-bea', 'demo-m-kyla'],
+        bold_call: [],
+        sus: ['demo-m-jomar'],
+      },
     },
     {
       id: 'demo-pred-4',
@@ -155,6 +165,11 @@ export function createDemoSeed(): DemoStoreState {
         { id: 'vote-4-bea', predictionId: 'demo-pred-4', memberId: 'demo-m-bea', vote: 'confirm', note: null, createdAt: isoOffsetHours(-45) },
         { id: 'vote-4-kyla', predictionId: 'demo-pred-4', memberId: 'demo-m-kyla', vote: 'confirm', note: null, createdAt: isoOffsetHours(-44) },
       ],
+      reactions: {
+        sabi_ko_na: ['demo-m-jm', 'demo-m-bea', 'demo-m-kyla'],
+        bold_call: ['demo-m-paolo'],
+        sus: [],
+      },
     },
     {
       id: 'demo-pred-0',

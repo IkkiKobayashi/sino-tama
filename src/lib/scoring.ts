@@ -1,9 +1,85 @@
-import type {
-  LeaderboardEntry,
-  LeagueMember,
-  Prediction,
-  PredictionPublicView,
+import {
+  REACTION_KEYS,
+  type LeaderboardEntry,
+  type LeagueMember,
+  type Prediction,
+  type PredictionPublicView,
+  type ReactionKey,
 } from './types';
+
+const AVATAR_PALETTES = [
+  { bg: '#6B274F', fg: '#FFFFFF' }, // plum
+  { bg: '#1B7A43', fg: '#FFFFFF' }, // leaf green
+  { bg: '#B4690E', fg: '#FFFFFF' }, // sealed gold
+  { bg: '#2B5B84', fg: '#FFFFFF' }, // slate blue
+  { bg: '#91382E', fg: '#FFFFFF' }, // brick
+  { bg: '#4E5D52', fg: '#FFFFFF' }, // pine
+] as const;
+
+export function getMemberAvatarColor(displayName: string): { bg: string; fg: string } {
+  let hash = 0;
+  for (let i = 0; i < displayName.length; i++) {
+    hash = (hash * 31 + displayName.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_PALETTES[hash % AVATAR_PALETTES.length];
+}
+
+export function getInitials(displayName: string): string {
+  const parts = displayName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+export function formatCountdownParts(
+  lockAtIso: string,
+  nowMs: number = Date.now()
+): { locked: boolean; label: string; urgent: boolean } {
+  const lockTs = new Date(lockAtIso).getTime();
+  if (Number.isNaN(lockTs)) {
+    return { locked: false, label: 'Open', urgent: false };
+  }
+  const diffMs = lockTs - nowMs;
+  if (diffMs <= 0) {
+    return { locked: true, label: 'Locked', urgent: false };
+  }
+  const totalSec = Math.floor(diffMs / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hrs = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  if (days >= 1) {
+    return { locked: false, label: `${days}d ${hrs}h ${pad(mins)}m`, urgent: false };
+  }
+  if (hrs >= 1) {
+    return { locked: false, label: `${hrs}h ${pad(mins)}m ${pad(secs)}s`, urgent: false };
+  }
+  return { locked: false, label: `${pad(mins)}m ${pad(secs)}s`, urgent: true };
+}
+
+/**
+ * Returns per-option pick split percentages ONLY after lock.
+ * Always returns [] before lock so sealed choices can never leak.
+ */
+export function computeOptionSplit(
+  pred: Pick<PredictionPublicView, 'isLocked' | 'options' | 'revealedPicks'>
+): Array<{ index: number; label: string; count: number; pct: number }> {
+  if (!pred.isLocked || pred.revealedPicks.length === 0) {
+    return [];
+  }
+  const total = pred.revealedPicks.length;
+  return pred.options.map((label, index) => {
+    const count = pred.revealedPicks.filter((p) => p.optionIndex === index).length;
+    return {
+      index,
+      label,
+      count,
+      pct: Math.round((count / total) * 100),
+    };
+  });
+}
 
 export const CORRECT_CALL_POINTS = 10;
 export const STREAK_BONUS_EVERY = 3;
@@ -70,6 +146,21 @@ export function toPublicPredictionView(
   const confirmCount = pred.votes.filter((v) => v.vote === 'confirm').length;
   const disputeCount = pred.votes.filter((v) => v.vote === 'dispute').length;
 
+  const pickedSet = new Set(pred.picks.map((p) => p.memberId));
+  const waitingMemberNames = members
+    .filter((m) => !pickedSet.has(m.id))
+    .map((m) => m.displayName);
+
+  const rawReactions = pred.reactions ?? {};
+  const reactionCounts: Record<ReactionKey, number> = {
+    sabi_ko_na: (rawReactions.sabi_ko_na ?? []).length,
+    bold_call: (rawReactions.bold_call ?? []).length,
+    sus: (rawReactions.sus ?? []).length,
+  };
+  const myReactions: ReactionKey[] = viewerMemberId
+    ? REACTION_KEYS.filter((k) => (rawReactions[k] ?? []).includes(viewerMemberId))
+    : [];
+
   return {
     id: pred.id,
     leagueId: pred.leagueId,
@@ -106,6 +197,9 @@ export function toPublicPredictionView(
     disputeCount,
     myVote,
     flagCount,
+    reactionCounts,
+    myReactions,
+    waitingMemberNames,
   };
 }
 
