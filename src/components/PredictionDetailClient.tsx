@@ -219,10 +219,10 @@ export function PredictionDetailClient({
                 This prediction is about you. Decline or delete anytime.
               </span>
               <div className="flex gap-2">
-                <button type="button" disabled={busy} onClick={() => handleSubjectAction('decline')} className="st-btn st-btn-secondary min-h-[38px] px-3 text-[13px]">
+                <button type="button" disabled={busy} onClick={() => handleSubjectAction('decline')} className="st-btn st-btn-secondary min-h-[44px] sm:min-h-[38px] px-3 text-[13px]">
                   Decline
                 </button>
-                <button type="button" disabled={busy} onClick={() => handleSubjectAction('delete')} className="st-btn st-btn-danger min-h-[38px] px-3 text-[13px]">
+                <button type="button" disabled={busy} onClick={() => handleSubjectAction('delete')} className="st-btn st-btn-danger min-h-[44px] sm:min-h-[38px] px-3 text-[13px]">
                   <Trash2 size={14} aria-hidden="true" />
                   <span>Delete</span>
                 </button>
@@ -293,7 +293,7 @@ export function PredictionDetailClient({
                     onClick={() =>
                       setFlippedIds(allFlipped ? [] : pred.revealedPicks.map((r) => r.memberId))
                     }
-                    className="st-btn st-btn-secondary min-h-[34px] px-3 text-[12px]"
+                    className="st-btn st-btn-secondary min-h-[44px] sm:min-h-[38px] px-3 text-[12.5px]"
                   >
                     {allFlipped ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
                     <span>{allFlipped ? 'Re-seal all' : 'Reveal all'}</span>
@@ -427,20 +427,20 @@ export function PredictionDetailClient({
 
                   <input
                     type="text"
-                    className="st-input min-h-[40px] text-[14px]"
-                    placeholder="Optional short note (e.g. 'Confirmed by GC screenshot')"
+                    className="st-input"
+                    placeholder="Short note (optional)"
                     value={disputeNote}
                     onChange={(e) => setDisputeNote(e.target.value)}
                     maxLength={200}
                   />
 
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={busy} onClick={() => castVote('confirm')} className="st-btn st-btn-win">
-                      <ThumbsUp size={16} aria-hidden="true" />
-                      <span>Confirm result</span>
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                    <button type="button" disabled={busy} onClick={() => castVote('confirm')} className="st-btn st-btn-win px-3">
+                      <ThumbsUp size={15} className="shrink-0" aria-hidden="true" />
+                      <span>Confirm</span>
                     </button>
-                    <button type="button" disabled={busy} onClick={() => castVote('dispute')} className="st-btn st-btn-danger">
-                      <ThumbsDown size={16} aria-hidden="true" />
+                    <button type="button" disabled={busy} onClick={() => castVote('dispute')} className="st-btn st-btn-danger px-3">
+                      <ThumbsDown size={15} className="shrink-0" aria-hidden="true" />
                       <span>Dispute</span>
                     </button>
                   </div>
@@ -467,7 +467,7 @@ export function PredictionDetailClient({
             <button
               type="button"
               onClick={() => setFlagOpen((p) => !p)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[var(--muted)] bg-transparent border-0 p-1 -ml-1 cursor-pointer hover:text-[var(--ink)]"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -ml-2 text-[13px] font-bold text-[var(--muted)] bg-transparent border-0 cursor-pointer hover:text-[var(--ink)]"
             >
               <Flag size={14} aria-hidden="true" />
               <span>Flag prompt{pred.flagCount > 0 ? ` (${pred.flagCount})` : ''}</span>

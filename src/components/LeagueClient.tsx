@@ -163,14 +163,14 @@ export function LeagueClient({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11.5px] text-[var(--muted)]">
-                    {m.id === currentMember?.id ? 'You' : 'Barkada member'}
+                  <div className="text-[11.5px] text-[var(--muted)] truncate">
+                    {m.id === currentMember?.id ? 'You' : 'Member'}
                   </div>
                 </div>
               </div>
               <Link
                 href={`/new?about=${encodeURIComponent(m.id)}`}
-                className="st-btn st-btn-secondary min-h-[38px] px-3 text-[12.5px] shrink-0"
+                className="st-btn st-btn-secondary min-h-[44px] sm:min-h-[38px] px-3 text-[12.5px] shrink-0"
               >
                 <span>Call out</span>
                 <ArrowRight size={13} aria-hidden="true" />

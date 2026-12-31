@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronUp,
   Crown,
   Flame,
   Lock,
@@ -17,6 +18,7 @@ import {
   ThumbsUp,
   Trash2,
   Trophy,
+  X,
 } from 'lucide-react';
 import { computeOptionSplit } from '@/lib/scoring';
 import {
@@ -57,6 +59,7 @@ export function FeedClient({
   const [filter, setFilter] = useState<(typeof FILTER_TABS)[number]['id']>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [slipOpen, setSlipOpen] = useState(false);
 
   const [prevInitial, setPrevInitial] = useState(initialPredictions);
   if (prevInitial !== initialPredictions) {
@@ -126,8 +129,24 @@ export function FeedClient({
   }, [predictions, memberById]);
 
   async function quickPick(predId: string, optionIndex: number) {
+    const snapshot = predictions;
     setBusyId(predId);
     setToast(null);
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate?.(10);
+    }
+    setPredictions((prev) =>
+      prev.map((p) => {
+        if (p.id !== predId) return p;
+        const alreadyPicked = p.pickedMemberIds.includes(currentMemberId);
+        return {
+          ...p,
+          myPickOptionIndex: optionIndex,
+          pickedMemberIds: alreadyPicked ? p.pickedMemberIds : [...p.pickedMemberIds, currentMemberId],
+          pickCount: alreadyPicked ? p.pickCount : p.pickCount + 1,
+        };
+      })
+    );
     try {
       const res = await fetch(`/api/predictions/${encodeURIComponent(predId)}/pick`, {
         method: 'POST',
@@ -135,13 +154,18 @@ export function FeedClient({
         body: JSON.stringify({ optionIndex }),
       });
       const data = await res.json();
-      if (!res.ok) setToast(data.error ?? 'Could not save pick.');
-      else {
+      if (!res.ok) {
+        setPredictions(snapshot);
+        setToast(data.error ?? 'Could not save pick.');
+      } else {
         setPredictions((prev) =>
           prev.map((p) => (p.id === predId ? (data.prediction as PredictionPublicView) : p))
         );
         setToast('Pick sealed! Hidden from everyone else until lock.');
       }
+    } catch {
+      setPredictions(snapshot);
+      setToast('Network error — pick reverted.');
     } finally {
       setBusyId(null);
     }
@@ -176,6 +200,25 @@ export function FeedClient({
   }
 
   async function handleReaction(predId: string, reaction: ReactionKey) {
+    const snapshot = predictions;
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate?.(8);
+    }
+    setPredictions((prev) =>
+      prev.map((p) => {
+        if (p.id !== predId) return p;
+        const has = p.myReactions.includes(reaction);
+        const nextMy = has
+          ? p.myReactions.filter((k) => k !== reaction)
+          : [...p.myReactions, reaction];
+        const nextCount = Math.max(0, (p.reactionCounts[reaction] ?? 0) + (has ? -1 : 1));
+        return {
+          ...p,
+          myReactions: nextMy,
+          reactionCounts: { ...p.reactionCounts, [reaction]: nextCount },
+        };
+      })
+    );
     try {
       const res = await fetch(`/api/predictions/${encodeURIComponent(predId)}/react`, {
         method: 'POST',
@@ -187,9 +230,14 @@ export function FeedClient({
         setPredictions((prev) =>
           prev.map((p) => (p.id === predId ? (data.prediction as PredictionPublicView) : p))
         );
+      } else {
+        setPredictions(snapshot);
+        if (res.status === 429) {
+          setToast(data.error ?? 'Too many reactions right now — wait a moment.');
+        }
       }
     } catch {
-      // silent reaction retry
+      setPredictions(snapshot);
     }
   }
 
@@ -256,7 +304,7 @@ export function FeedClient({
             type="button"
             disabled={busyId === pred.id}
             onClick={() => subjectAction(pred.id, 'decline')}
-            className="st-btn st-btn-secondary min-h-[34px] px-2.5 text-[12px]"
+            className="st-btn st-btn-secondary min-h-[44px] sm:min-h-[34px] px-3 text-[12px]"
           >
             Decline
           </button>
@@ -264,7 +312,7 @@ export function FeedClient({
             type="button"
             disabled={busyId === pred.id}
             onClick={() => subjectAction(pred.id, 'delete')}
-            className="st-btn st-btn-danger min-h-[34px] px-2.5 text-[12px]"
+            className="st-btn st-btn-danger min-h-[44px] sm:min-h-[34px] px-3 text-[12px]"
           >
             <Trash2 size={13} aria-hidden="true" />
             <span>Delete</span>
@@ -385,12 +433,12 @@ export function FeedClient({
                   <span className="text-[var(--dispute-fg)]">{pred.disputeCount} dispute</span>
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-0.5">
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pt-0.5">
                   <button
                     type="button"
                     disabled={busyId === pred.id}
                     onClick={() => quickVote(pred.id, 'confirm')}
-                    className="st-btn st-btn-win min-h-[38px] px-3 text-[12.5px] flex-1 sm:flex-none"
+                    className="st-btn st-btn-win min-h-[44px] sm:min-h-[38px] px-3 text-[12.5px]"
                   >
                     <ThumbsUp size={14} aria-hidden="true" />
                     <span>Confirm</span>
@@ -399,7 +447,7 @@ export function FeedClient({
                     type="button"
                     disabled={busyId === pred.id}
                     onClick={() => quickVote(pred.id, 'dispute')}
-                    className="st-btn st-btn-danger min-h-[38px] px-3 text-[12.5px] flex-1 sm:flex-none"
+                    className="st-btn st-btn-danger min-h-[44px] sm:min-h-[38px] px-3 text-[12.5px]"
                   >
                     <ThumbsDown size={14} aria-hidden="true" />
                     <span>Dispute</span>
@@ -564,16 +612,25 @@ export function FeedClient({
   }
 
   return (
-    <div className="space-y-3 sm:space-y-4 st-rise">
+    <>
+    <div className="space-y-2.5 sm:space-y-4 st-rise st-feed-mobile-pad">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="m-0 text-[22px] sm:text-[30px] font-extrabold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+          <h1 className="m-0 text-[21px] sm:text-[30px] font-extrabold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             Hey, {currentMemberName}
           </h1>
-          <p className="m-0 mt-0.5 text-[12.5px] sm:text-[14px] text-[var(--muted)]">
-            Tap a friend to call a prediction, or lock your sealed picks below.
+          <p className="m-0 mt-0.5 text-[12px] sm:text-[14px] text-[var(--muted)]">
+            Tap a friend to call, or pick below.
           </p>
+        </div>
+        <div className="st-mobile-only-rail shrink-0">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--brand-line)] bg-[var(--brand-soft)] px-2.5 py-1 text-[12px] font-extrabold text-[var(--brand-text)] st-num whitespace-nowrap">
+            <span>{myStats?.points ?? 0}p</span>
+            <span className="opacity-50">·</span>
+            <Flame size={12} className="text-[#FCD34D]" aria-hidden="true" />
+            <span className="text-[#FCD34D]">{myStats?.currentStreak ?? 0}</span>
+          </span>
         </div>
         <Link href="/new" className="st-btn st-btn-brand st-desktop-only">
           <PlusCircle size={17} aria-hidden="true" />
@@ -582,36 +639,38 @@ export function FeedClient({
       </div>
 
       {/* WagerLab Quick-Challenge Barkada Avatar Strip */}
-      <section aria-label="Quick challenge a friend" className="st-avatar-rail">
-        <Link
-          href="/new"
-          className="shrink-0 flex flex-col items-center gap-1 w-[58px] no-underline"
-        >
-          <span className="inline-flex items-center justify-center h-10 w-10 rounded-full border-2 border-dashed border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-text)]">
-            <Plus size={18} aria-hidden="true" />
-          </span>
-          <span className="text-[11px] font-bold text-[var(--brand-text)] truncate max-w-full">New call</span>
-        </Link>
-        {members.map((m) => {
-          const entry = standings.find((s) => s.memberId === m.id);
-          return (
-            <Link
-              key={m.id}
-              href={`/new?about=${encodeURIComponent(m.id)}`}
-              className="shrink-0 flex flex-col items-center gap-1 w-[58px] no-underline"
-              title={`Make a call about ${m.displayName}`}
-            >
-              <MemberAvatar name={m.displayName} size={40} />
-              <span className="text-[11px] font-bold text-[var(--ink-2)] truncate max-w-full">
-                {m.displayName}
-              </span>
-              <span className="text-[10px] font-bold text-[var(--muted)] st-num -mt-1">
-                {entry?.points ?? 0}p
-              </span>
-            </Link>
-          );
-        })}
-      </section>
+      <div className="st-avatar-rail-wrap">
+        <section aria-label="Quick challenge a friend" className="st-avatar-rail">
+          <Link
+            href="/new"
+            className="shrink-0 flex flex-col items-center gap-1 w-[52px] sm:w-[58px] no-underline"
+          >
+            <span className="inline-flex items-center justify-center h-10 w-10 rounded-full border-2 border-dashed border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-text)]">
+              <Plus size={18} aria-hidden="true" />
+            </span>
+            <span className="text-[11px] font-bold text-[var(--brand-text)] truncate max-w-full">New call</span>
+          </Link>
+          {members.map((m) => {
+            const entry = standings.find((s) => s.memberId === m.id);
+            return (
+              <Link
+                key={m.id}
+                href={`/new?about=${encodeURIComponent(m.id)}`}
+                className="shrink-0 flex flex-col items-center gap-1 w-[52px] sm:w-[58px] no-underline"
+                title={`Make a call about ${m.displayName}`}
+              >
+                <MemberAvatar name={m.displayName} size={40} />
+                <span className="text-[11px] font-bold text-[var(--ink-2)] truncate max-w-full">
+                  {m.displayName}
+                </span>
+                <span className="text-[10px] font-bold text-[var(--muted)] st-num -mt-1">
+                  {entry?.points ?? 0}p
+                </span>
+              </Link>
+            );
+          })}
+        </section>
+      </div>
 
       {/* Filter pills — proportional single row even at 360px */}
       <div className="st-tabs-4" role="group" aria-label="Filter predictions">
@@ -663,40 +722,42 @@ export function FeedClient({
 
         {/* WagerLab Right Rail: Pick Slip + Mini Podium + Recent Activity */}
         <aside className="st-rail-sticky space-y-3.5" aria-label="Your pick slip and standings">
-          {/* Active Pick Slip */}
-          <div className="st-card overflow-hidden">
-            <div className="bg-[#121923] border-b border-[var(--line)] text-[var(--ink)] px-4 py-2.5 flex items-center justify-between gap-2">
-              <span className="st-display text-[14.5px] font-extrabold">My pick slip</span>
-              <span className="st-num text-[12px] font-bold text-[#FCD34D]">
-                {myStats?.points ?? 0} pts · <Flame size={12} className="inline" aria-hidden="true" /> {myStats?.currentStreak ?? 0}
-              </span>
-            </div>
-            <div className="p-3.5 space-y-2">
-              {mySealedCalls.length === 0 ? (
-                <p className="m-0 text-[12.5px] text-[var(--muted)]">
-                  No open sealed picks yet — tap an option on any open call.
-                </p>
-              ) : (
-                mySealedCalls.map((call) => (
-                  <Link
-                    key={call.id}
-                    href={`/predictions/${call.id}`}
-                    className="block rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2 no-underline hover:border-[var(--brand)]"
-                  >
-                    <div className="text-[12px] font-bold text-[var(--ink)] truncate">
-                      {call.question}
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[11.5px]">
-                      <span className="font-extrabold text-[var(--brand-text)] truncate">
-                        {call.myPickOptionIndex !== null ? call.options[call.myPickOptionIndex] : ''}
-                      </span>
-                      <span className="st-seal-stamp">Sealed</span>
-                    </div>
-                  </Link>
-                ))
-              )}
-              <div className="pt-1.5 border-t border-dashed border-[var(--line)] text-[11px] text-[var(--muted)] text-center">
-                Points only · No money · Zero real stakes
+          {/* Active Pick Slip (Desktop rail; mobile uses floating drawer pill) */}
+          <div className="st-desktop-rail-only">
+            <div className="st-card overflow-hidden">
+              <div className="bg-[#121923] border-b border-[var(--line)] text-[var(--ink)] px-4 py-2.5 flex items-center justify-between gap-2">
+                <span className="st-display text-[14.5px] font-extrabold">My pick slip</span>
+                <span className="st-num text-[12px] font-bold text-[#FCD34D]">
+                  {myStats?.points ?? 0} pts · <Flame size={12} className="inline" aria-hidden="true" /> {myStats?.currentStreak ?? 0}
+                </span>
+              </div>
+              <div className="p-3.5 space-y-2">
+                {mySealedCalls.length === 0 ? (
+                  <p className="m-0 text-[12.5px] text-[var(--muted)]">
+                    No open sealed picks yet — tap an option on any open call.
+                  </p>
+                ) : (
+                  mySealedCalls.map((call) => (
+                    <Link
+                      key={call.id}
+                      href={`/predictions/${call.id}`}
+                      className="block rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2 no-underline hover:border-[var(--brand)]"
+                    >
+                      <div className="text-[12px] font-bold text-[var(--ink)] truncate">
+                        {call.question}
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-[11.5px]">
+                        <span className="font-extrabold text-[var(--brand-text)] truncate">
+                          {call.myPickOptionIndex !== null ? call.options[call.myPickOptionIndex] : ''}
+                        </span>
+                        <span className="st-seal-stamp">Sealed</span>
+                      </div>
+                    </Link>
+                  ))
+                )}
+                <div className="pt-1.5 border-t border-dashed border-[var(--line)] text-[11px] text-[var(--muted)] text-center">
+                  Points only · No money · Zero real stakes
+                </div>
               </div>
             </div>
           </div>
@@ -754,5 +815,100 @@ export function FeedClient({
         </aside>
       </div>
     </div>
+
+      {/* Mobile Floating Pick Slip Pill (rendered outside .st-rise so position:fixed anchors to viewport) */}
+      <button
+        type="button"
+        onClick={() => setSlipOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={slipOpen}
+        className="st-slip-fab"
+      >
+        <span className="inline-flex items-center gap-2 text-[13px] font-extrabold min-w-0 truncate">
+          <Lock size={15} className="text-[var(--brand-text)] shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            My pick slip · {mySealedCalls.length} sealed
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[#FCD34D] st-num shrink-0">
+          <span>{myStats?.points ?? 0} pts</span>
+          <span className="opacity-50">·</span>
+          <span className="inline-flex items-center gap-0.5">
+            <Flame size={12} aria-hidden="true" />
+            {myStats?.currentStreak ?? 0}
+          </span>
+          <ChevronUp size={16} className="text-[var(--brand-text)]" aria-hidden="true" />
+        </span>
+      </button>
+
+      {/* Slide-Up Mobile Pick Slip Drawer */}
+      {slipOpen && (
+        <div
+          className="st-sheet-backdrop"
+          onClick={() => setSlipOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="My pick slip"
+        >
+          <div className="st-sheet-panel space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto h-1 w-10 rounded-full bg-[var(--line)]" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="m-0 text-[18px] font-extrabold text-[var(--ink)]">My pick slip</h2>
+                <p className="m-0 text-[12px] font-bold text-[#FCD34D] st-num">
+                  {myStats?.points ?? 0} pts · {myStats?.currentStreak ?? 0} streak · {mySealedCalls.length} sealed
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSlipOpen(false)}
+                aria-label="Close pick slip"
+                className="st-btn st-btn-secondary px-3 min-h-[44px]"
+              >
+                <X size={16} aria-hidden="true" />
+                <span>Close</span>
+              </button>
+            </div>
+
+            {mySealedCalls.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-soft)] p-4 text-center space-y-2.5">
+                <p className="m-0 text-[13px] text-[var(--muted)]">
+                  No open sealed picks yet — tap an option on any open call.
+                </p>
+                <Link href="/new" onClick={() => setSlipOpen(false)} className="st-btn st-btn-brand">
+                  <PlusCircle size={16} aria-hidden="true" />
+                  <span>Create new call</span>
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {mySealedCalls.map((call) => (
+                  <Link
+                    key={call.id}
+                    href={`/predictions/${call.id}`}
+                    onClick={() => setSlipOpen(false)}
+                    className="block rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] px-3.5 py-3 no-underline hover:border-[var(--brand)]"
+                  >
+                    <div className="text-[13.5px] font-extrabold text-[var(--ink)]">
+                      {call.question}
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between gap-2 text-[12.5px]">
+                      <span className="font-extrabold text-[var(--brand-text)] truncate">
+                        {call.myPickOptionIndex !== null ? call.options[call.myPickOptionIndex] : ''}
+                      </span>
+                      <span className="st-seal-stamp shrink-0">Sealed</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <div className="pt-2 border-t border-dashed border-[var(--line)] text-[11.5px] text-[var(--muted)] text-center">
+              Points only · No money · Zero real stakes
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

@@ -40,6 +40,7 @@ function wrapCanvasText(
 export function ShareCardCanvas(props: ShareCardProps) {
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [sharedMsg, setSharedMsg] = useState<string | null>(null);
 
   const winners =
     props.kind === 'result'
@@ -65,12 +66,12 @@ export function ShareCardCanvas(props: ShareCardProps) {
           .join('\n') +
         `\n(Points only · No money)`;
 
-  function downloadPng() {
+  function drawCardToCanvas(): HTMLCanvasElement | null {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1080;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return null;
 
     ctx.fillStyle = '#0F141B';
     ctx.fillRect(0, 0, 1080, 1080);
@@ -153,6 +154,12 @@ export function ShareCardCanvas(props: ShareCardProps) {
     ctx.font = '600 24px sans-serif';
     ctx.fillText('Bragging rights only — generated locally on Sino Tama?', 72, 1018);
 
+    return canvas;
+  }
+
+  function downloadPng() {
+    const canvas = drawCardToCanvas();
+    if (!canvas) return;
     const url = canvas.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = url;
@@ -160,6 +167,41 @@ export function ShareCardCanvas(props: ShareCardProps) {
     a.click();
     setDownloaded(true);
     setTimeout(() => setDownloaded(false), 2500);
+  }
+
+  async function shareToGc() {
+    const canvas = drawCardToCanvas();
+    if (!canvas) return;
+    const filename = props.kind === 'result' ? 'sino-tama-result.png' : 'sino-tama-standings.png';
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob((b) => resolve(b), 'image/png')
+        );
+        if (blob) {
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ title: 'Sino Tama?', text: summaryText, files: [file] });
+            return;
+          }
+        }
+        await navigator.share({ title: 'Sino Tama?', text: summaryText });
+        return;
+      } catch (err) {
+        if ((err as DOMException)?.name === 'AbortError') return;
+      }
+    }
+
+    // Fallback for desktop browsers without Web Share API
+    downloadPng();
+    try {
+      await navigator.clipboard.writeText(summaryText);
+    } catch {
+      // ignore blocked clipboard
+    }
+    setSharedMsg('Saved PNG + copied!');
+    setTimeout(() => setSharedMsg(null), 2500);
   }
 
   async function copySummary() {
@@ -269,7 +311,11 @@ export function ShareCardCanvas(props: ShareCardProps) {
         </div>
 
         <div className="flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={downloadPng} className="st-btn st-btn-brand">
+          <button type="button" onClick={shareToGc} className="st-btn st-btn-brand">
+            {sharedMsg ? <Check size={16} aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
+            <span>{sharedMsg ?? 'Share to GC'}</span>
+          </button>
+          <button type="button" onClick={downloadPng} className="st-btn st-btn-secondary">
             {downloaded ? <Check size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
             <span>{downloaded ? 'Saved PNG' : 'Download PNG'}</span>
           </button>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { PlusCircle, Sparkles, Trophy, Users } from 'lucide-react';
+import { Check, ChevronDown, PlusCircle, Sparkles, Trophy, Users } from 'lucide-react';
 import type { LeagueMember } from '@/lib/types';
 import { PwaBanner } from './PwaBanner';
 
@@ -43,6 +43,9 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const [switching, setSwitching] = useState(false);
+  const [demoInfoOpen, setDemoInfoOpen] = useState(false);
+  const [memberMenuOpen, setMemberMenuOpen] = useState(false);
+  const currentMember = members.find((m) => m.id === currentMemberId) ?? members[0] ?? null;
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/' || pathname.startsWith('/predictions/');
@@ -141,19 +144,64 @@ export function AppShell({
           </div>
         </Link>
         {dataMode === 'demo' && members.length > 0 && (
-          <select
-            aria-label="Switch demo member"
-            value={currentMemberId}
-            disabled={switching}
-            onChange={(e) => handleSwitchMember(e.target.value)}
-            className="st-member-select min-h-[34px] max-w-[126px] rounded-full px-2.5 text-[12px] font-bold shrink-0"
-          >
-            {members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.displayName}{m.role === 'host' ? ' (Host)' : ''}
-              </option>
-            ))}
-          </select>
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              aria-label="Switch demo member"
+              aria-haspopup="menu"
+              aria-expanded={memberMenuOpen}
+              disabled={switching}
+              onClick={() => setMemberMenuOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 h-[44px] rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] px-3 text-[13px] font-bold text-[var(--ink)] cursor-pointer whitespace-nowrap"
+            >
+              <span>{currentMember?.displayName ?? 'Member'}{currentMember?.role === 'host' ? ' (Host)' : ''}</span>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className={memberMenuOpen ? 'rotate-180 transition-transform text-[var(--muted)]' : 'transition-transform text-[var(--muted)]'}
+              />
+            </button>
+            {memberMenuOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  aria-hidden="true"
+                  onClick={() => setMemberMenuOpen(false)}
+                />
+                <div
+                  role="menu"
+                  aria-label="Demo member view"
+                  className="absolute right-0 top-[50px] z-50 w-[184px] rounded-2xl border border-[var(--line)] bg-[#171F2A] p-1.5 shadow-xl"
+                >
+                  {members.map((m) => {
+                    const selected = m.id === currentMemberId;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMemberMenuOpen(false);
+                          if (!selected) handleSwitchMember(m.id);
+                        }}
+                        className="w-full min-h-[44px] rounded-xl px-3 flex items-center justify-between gap-2 text-[13px] font-bold border-0 cursor-pointer text-left"
+                        style={
+                          selected
+                            ? { background: 'var(--brand-soft)', color: 'var(--brand-text)' }
+                            : { background: 'transparent', color: 'var(--ink)' }
+                        }
+                      >
+                        <span className="truncate">
+                          {m.displayName}{m.role === 'host' ? ' (Host)' : ''}
+                        </span>
+                        {selected && <Check size={14} aria-hidden="true" className="shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
         )}
       </header>
 
@@ -163,11 +211,28 @@ export function AppShell({
           {dataMode === 'demo' && (
             <div
               role="note"
-              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--brand-line)] bg-[var(--brand-soft)] px-3 py-1.5 sm:px-3.5 sm:py-2 text-[12px] sm:text-[13px] text-[var(--brand-text)]"
+              className="mb-2.5 sm:mb-3 rounded-xl border border-[var(--brand-line)] bg-[var(--brand-soft)] px-3 py-1.5 sm:px-3.5 sm:py-2 text-[12px] sm:text-[13px] text-[var(--brand-text)] flex flex-wrap items-center justify-between gap-2"
             >
-              <span>
-                <strong className="text-[#F3F6FA]">Demo mode:</strong> Sample barkada &ldquo;{leagueName}&rdquo; — switch members to test hidden picks &amp; decline rights.
+              <span className="min-w-0 leading-snug">
+                <strong className="text-[#F3F6FA]">Demo:</strong>{' '}
+                <span>{leagueName}</span>
+                <span className="st-demo-detail" data-open={demoInfoOpen ? 'true' : 'false'}>
+                  {' '}— switch members to test hidden picks &amp; decline rights.
+                </span>
               </span>
+              <button
+                type="button"
+                aria-expanded={demoInfoOpen}
+                onClick={() => setDemoInfoOpen((v) => !v)}
+                className="sm:hidden inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-[#F3F6FA] border-0 cursor-pointer shrink-0"
+              >
+                <span>{demoInfoOpen ? 'Less' : 'Info'}</span>
+                <ChevronDown
+                  size={13}
+                  aria-hidden="true"
+                  className={demoInfoOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
+                />
+              </button>
             </div>
           )}
 

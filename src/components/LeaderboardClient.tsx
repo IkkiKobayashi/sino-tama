@@ -144,7 +144,7 @@ export function LeaderboardClient({
                       {row.displayName} {isMe ? '(You)' : ''}
                     </div>
                     <div className="text-[12px] text-[var(--muted)] st-num">
-                      {row.correctCount}/{row.resolvedPicksCount} right · Best streak {row.bestStreak}
+                      {row.correctCount}/{row.resolvedPicksCount} right · Best {row.bestStreak}
                     </div>
                   </div>
                 </div>
