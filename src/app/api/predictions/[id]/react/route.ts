@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getActiveMemberSession } from '@/lib/memberAuth';
+import { checkRateLimit, getClientIpFromHeaders } from '@/lib/rateLimit';
 import { toggleReaction } from '@/lib/store';
 import { toggleReactionSchema } from '@/lib/types';
 
@@ -7,6 +8,15 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const ip = getClientIpFromHeaders(req.headers);
+  const limit = checkRateLimit(`react:${ip}`, 30, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `Too many reactions. Wait ${limit.retryAfterSeconds}s and try again.` },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();

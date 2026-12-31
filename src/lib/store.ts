@@ -436,6 +436,11 @@ export async function leaveAndEraseMemberData(memberId: string, leagueId: string
       if (pred.leagueId !== leagueId) continue;
       pred.picks = pred.picks.filter((p) => p.memberId !== memberId);
       pred.votes = pred.votes.filter((v) => v.memberId !== memberId);
+      if (pred.reactions) {
+        for (const key of Object.keys(pred.reactions) as ReactionKey[]) {
+          pred.reactions[key] = (pred.reactions[key] ?? []).filter((id) => id !== memberId);
+        }
+      }
     }
     state.flags = state.flags.filter((f) => f.memberId !== memberId);
     const before = state.members.length;

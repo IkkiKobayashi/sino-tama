@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Copy, Flag, Trash2, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, Copy, Flag, Sparkles, Trash2, UserPlus, Users } from 'lucide-react';
 import type { League, LeagueMember, PredictionPublicView, PromptFlag } from '@/lib/types';
+import { MemberAvatar } from './AvatarChip';
 
 export function LeagueClient({
   league,
@@ -56,7 +58,7 @@ export function LeagueClient({
     const res = await fetch('/api/league', { method: 'DELETE' });
     if (res.ok) {
       setConfirmLeave(false);
-      setMsg({ text: 'Your picks, votes, and membership were deleted.', ok: true });
+      setMsg({ text: 'Your picks, votes, reactions, and membership were deleted.', ok: true });
       router.refresh();
     }
   }
@@ -101,30 +103,79 @@ export function LeagueClient({
       )}
 
       {league && (
-        <section className="st-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-[12px] text-[var(--muted)]">Private invite code</div>
-            <div className="st-display st-num text-[24px] font-extrabold text-[var(--brand)] tracking-wide">
-              {league.inviteCode}
-            </div>
+        <section className="st-spotlight" aria-label="Private barkada pass">
+          <div className="st-spotlight-head flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-extrabold">
+              <Sparkles size={15} aria-hidden="true" />
+              <span>Private barkada pass</span>
+            </span>
+            <span className="text-[12px] font-bold text-white/85 st-num">
+              {members.length} {members.length === 1 ? 'member' : 'members'} · Points only
+            </span>
           </div>
-          <button type="button" onClick={copyCode} className="st-btn st-btn-secondary">
-            <Copy size={16} aria-hidden="true" />
-            <span>Copy code</span>
-          </button>
+          <div className="p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[12px] font-bold text-[var(--muted)]">Invite code</div>
+                <div className="st-display st-num text-[26px] sm:text-[30px] font-extrabold text-[var(--brand)] tracking-wide leading-tight">
+                  {league.inviteCode}
+                </div>
+              </div>
+              <button type="button" onClick={copyCode} className="st-btn st-btn-brand shrink-0">
+                <Copy size={16} aria-hidden="true" />
+                <span>Copy code</span>
+              </button>
+            </div>
+            <hr className="st-ticket-divider" />
+            <p className="m-0 text-[12.5px] text-[var(--muted)]">
+              Share this code only with your group chat. Picks stay sealed until lock, and zero money is involved.
+            </p>
+          </div>
         </section>
       )}
 
-      <section className="st-card p-4 sm:p-5 space-y-2.5">
-        <h2 className="m-0 text-[16px] font-extrabold text-[var(--ink)] flex items-center gap-2">
-          <Users size={17} aria-hidden="true" />
-          <span>Members ({members.length})</span>
-        </h2>
-        <div className="flex flex-wrap gap-2">
+      <section className="st-card p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="m-0 text-[16px] font-extrabold text-[var(--ink)] flex items-center gap-2">
+            <Users size={17} aria-hidden="true" />
+            <span>Members ({members.length})</span>
+          </h2>
+          <span className="text-[12px] font-bold text-[var(--muted)]">
+            Tap Call out to tag a friend
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {members.map((m) => (
-            <span key={m.id} className="st-badge st-badge-neutral py-1.5 px-3 text-[13px]">
-              {m.displayName}{m.role === 'host' ? ' · Host' : ''}
-            </span>
+            <div
+              key={m.id}
+              className="flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-2.5 min-w-0"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <MemberAvatar name={m.displayName} size={38} />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-extrabold text-[14px] text-[var(--ink)] truncate">
+                      {m.displayName}
+                    </span>
+                    {m.role === 'host' && (
+                      <span className="st-badge st-badge-locked min-h-[20px] px-2 text-[11px] shrink-0">
+                        Host
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11.5px] text-[var(--muted)]">
+                    {m.id === currentMember?.id ? 'You' : 'Barkada member'}
+                  </div>
+                </div>
+              </div>
+              <Link
+                href={`/new?about=${encodeURIComponent(m.id)}`}
+                className="st-btn st-btn-secondary min-h-[38px] px-3 text-[12.5px] shrink-0"
+              >
+                <span>Call out</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            </div>
           ))}
         </div>
       </section>
@@ -187,7 +238,7 @@ export function LeagueClient({
       {/* Data Privacy Act delete control */}
       <section className="st-card-soft p-4 space-y-2.5">
         <div className="text-[13px] text-[var(--ink-2)]">
-          <strong>Data Privacy Act control:</strong> Only a display nickname is stored for you. Leave this circle and erase every pick, vote, and flag you submitted at any time.
+          <strong>Data Privacy Act control:</strong> Only a display nickname is stored for you. Leave this circle and erase every pick, vote, reaction, and flag you submitted at any time.
         </div>
         {!confirmLeave ? (
           <button type="button" onClick={() => setConfirmLeave(true)} className="st-btn st-btn-danger min-h-[40px] text-[13px]">

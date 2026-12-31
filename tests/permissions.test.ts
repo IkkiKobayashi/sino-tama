@@ -15,6 +15,7 @@ vi.mock('next/headers', () => ({
 }));
 
 import { POST as postPrediction } from '@/app/api/predictions/route';
+import { POST as postReaction } from '@/app/api/predictions/[id]/react/route';
 import { POST as postSubjectAction } from '@/app/api/predictions/[id]/subject-action/route';
 
 let tempDir: string;
@@ -98,5 +99,30 @@ describe('Route safety, authorization, and rate limits', () => {
       { params: Promise.resolve({ id: 'demo-pred-1' }) }
     );
     expect(res.status).toBe(403);
+  });
+
+  it('rate-limits spam reaction toggling after 30 requests per minute (429)', async () => {
+    for (let i = 0; i < 30; i++) {
+      const ok = await postReaction(
+        new NextRequest('http://localhost:3005/api/predictions/demo-pred-2/react', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '198.51.100.42' },
+          body: JSON.stringify({ reaction: 'bold_call' }),
+        }),
+        { params: Promise.resolve({ id: 'demo-pred-2' }) }
+      );
+      expect(ok.status).toBe(200);
+    }
+
+    const limited = await postReaction(
+      new NextRequest('http://localhost:3005/api/predictions/demo-pred-2/react', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '198.51.100.42' },
+        body: JSON.stringify({ reaction: 'bold_call' }),
+      }),
+      { params: Promise.resolve({ id: 'demo-pred-2' }) }
+    );
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
   });
 });

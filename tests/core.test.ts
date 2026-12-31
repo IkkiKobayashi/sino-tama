@@ -11,7 +11,9 @@ import {
 } from '@/lib/scoring';
 import {
   createPrediction,
+  flagPrediction,
   getLeagueSnapshot,
+  leaveAndEraseMemberData,
   listPublicPredictions,
   performSubjectAction,
   proposeOutcome,
@@ -309,5 +311,36 @@ describe('WagerLab redesign helpers (reactions, countdowns, option splits)', () 
       { index: 1, label: 'Sakto lang', count: 0, pct: 0 },
       { index: 2, label: 'Late ulit', count: 1, pct: 25 },
     ]);
+  });
+
+  it('erases picks, votes, flags, reactions, and membership on leaveAndEraseMemberData', async () => {
+    await toggleReaction({
+      predictionId: 'demo-pred-2',
+      memberId: 'demo-m-bea',
+      reaction: 'bold_call',
+    });
+    await flagPrediction({
+      predictionId: 'demo-pred-2',
+      memberId: 'demo-m-bea',
+      reason: 'Duplicate test prompt',
+    });
+
+    const erased = await leaveAndEraseMemberData('demo-m-bea', 'demo-league-ligao');
+    expect(erased).toEqual({ ok: true });
+
+    const snap = await getLeagueSnapshot('demo-league-ligao');
+    expect(snap.members.some((m) => m.id === 'demo-m-bea')).toBe(false);
+    expect(snap.flags.some((f) => f.memberId === 'demo-m-bea')).toBe(false);
+
+    const preds = await listPublicPredictions('demo-league-ligao', 'demo-m-jm', true);
+    const pred1 = preds.find((p) => p.id === 'demo-pred-1');
+    const pred2 = preds.find((p) => p.id === 'demo-pred-2');
+    const pred4 = preds.find((p) => p.id === 'demo-pred-4');
+
+    expect(pred1?.pickedMemberIds).not.toContain('demo-m-bea');
+    expect(pred1?.reactionCounts.sabi_ko_na).toBe(0);
+    expect(pred2?.reactionCounts.bold_call).toBe(0);
+    expect(pred4?.votes.some((v) => v.memberId === 'demo-m-bea')).toBe(false);
+    expect(pred4?.reactionCounts.sabi_ko_na).toBe(2);
   });
 });
